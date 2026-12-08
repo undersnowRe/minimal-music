@@ -28,6 +28,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -116,6 +117,7 @@ fun LoginScreen(
     }
 
     val state = rememberWebViewState()
+    var completingLogin by remember { mutableStateOf(false) }
     // Resolve the Desktop-only dependency only on Desktop. Android keeps its existing WebView.
     val browserViewModel = if (getPlatform() == Platform.Desktop) koinViewModel<BrowserLoginViewModel>() else null
     val browserState = browserViewModel?.state?.collectAsStateWithLifecycle()?.value
@@ -226,7 +228,10 @@ fun LoginScreen(
                     },
                     clearCookies = true,
                 ) { url ->
-                    if (url == Config.YOUTUBE_MUSIC_MAIN_URL) {
+                    val finishedAtMusicHome = url.substringBefore('#').substringBefore('?').trimEnd('/') ==
+                        Config.YOUTUBE_MUSIC_MAIN_URL.trimEnd('/')
+                    if (finishedAtMusicHome && !completingLogin) {
+                        completingLogin = true
                         coroutineScope.launch {
                             val success =
                                 createWebViewCookieManager()
@@ -237,12 +242,12 @@ fun LoginScreen(
                                         settingsViewModel.addAccount(it)
                                     } ?: false
 
-                            createWebViewCookieManager().removeAllCookies()
-
                             if (success) {
+                                createWebViewCookieManager().removeAllCookies()
                                 viewModel.makeToast(getString(Res.string.login_success))
                                 navController.navigateUp()
                             } else {
+                                completingLogin = false
                                 viewModel.makeToast(getString(Res.string.login_failed))
                             }
                         }

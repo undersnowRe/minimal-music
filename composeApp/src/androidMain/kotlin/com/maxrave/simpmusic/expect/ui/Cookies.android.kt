@@ -11,7 +11,6 @@ import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
 import android.webkit.WebViewClient
 import android.widget.TextView
 import androidx.compose.foundation.layout.Box
@@ -82,13 +81,6 @@ actual fun PlatformWebView(
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                         isGoogleSignIn && request.isForMainFrame && !request.url.isGoogleSignInPage()
 
-                    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-                        if (isGoogleSignIn && !request.url.isGoogleSignInResource()) {
-                            return WebResourceResponse("text/plain", "UTF-8", 403, "Blocked", emptyMap(), null)
-                        }
-                        return null
-                    }
-
                     override fun onPageFinished(
                         view: WebView?,
                         url: String?,
@@ -109,9 +101,12 @@ actual fun PlatformWebView(
 
             // Runs inside the factory, so after ManagedWebView's startup has finished.
             if (clearCookies && cookiesCleared.compareAndSet(false, true)) {
-                createWebViewCookieManager().removeAllCookies()
+                CookieManager.getInstance().removeAllCookies {
+                    loadUrl(initUrl)
+                }
+            } else {
+                loadUrl(initUrl)
             }
-            loadUrl(initUrl)
         }
         aboveContent()
     }
@@ -313,14 +308,9 @@ private const val SAMSUNG_USER_AGENT =
     "Mozilla/5.0 (Linux; Android 14; SM-S921U; Build/UP1A.231005.007) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.363"
 
 
-private fun android.net.Uri.isGoogleSignInPage(): Boolean =
-    scheme == "https" && port in listOf(-1, 443) &&
-        host in setOf("accounts.google.com", "www.google.com", "consent.google.com",
-            "www.youtube.com", "music.youtube.com", "consent.youtube.com")
-
-private fun android.net.Uri.isGoogleSignInResource(): Boolean {
+private fun android.net.Uri.isGoogleSignInPage(): Boolean {
     val domain = host ?: return false
-    return scheme == "https" && port in listOf(-1, 443) &&
-        listOf("google.com", "gstatic.com", "googleusercontent.com", "googleapis.com", "youtube.com", "ytimg.com")
-            .any { domain == it || domain.endsWith(".$it") }
+    return scheme == "https" && (port == -1 || port == 443) &&
+        (domain == "google.com" || domain.endsWith(".google.com") ||
+            domain == "youtube.com" || domain.endsWith(".youtube.com"))
 }
