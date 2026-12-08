@@ -2762,23 +2762,7 @@ fun SettingScreen(
                 SettingGroup(
                     title = stringResource(Res.string.backup),
                     footer = {
-                        val beforeUrl = stringResource(Res.string.import_data_intro).substringBefore("https://www.simpmusic.org/tools")
-                        val afterUrl = stringResource(Res.string.import_data_intro).substringAfter("https://www.simpmusic.org/tools")
-                        Text(
-                            buildAnnotatedString {
-                                append(beforeUrl)
-                                withLink(
-                                    LinkAnnotation.Url(
-                                        "https://www.simpmusic.org/tools",
-                                        TextLinkStyles(style = SpanStyle(color = MaterialTheme.colorScheme.primary)),
-                                    ),
-                                ) {
-                                    append("https://www.simpmusic.org/tools")
-                                }
-                                append(afterUrl)
-                            },
-                            style = typo().bodySmall,
-                        )
+                        Text(stringResource(Res.string.import_data_intro), style = typo().bodySmall)
                     },
                 ) {
                     SettingItem(
@@ -2992,20 +2976,6 @@ fun SettingScreen(
                             uriHandler.openUri("https://x.com/maxrave_dev")
                         },
                     )
-                    SettingItem(
-                        title = stringResource(Res.string.developer_blog),
-                        subtitle = stringResource(Res.string.developer_blog_tagline),
-                        onClick = {
-                            uriHandler.openUri("https://www.simpmusic.org/blogs")
-                        },
-                    )
-                    if (getPlatform() == Platform.Android) {
-                        SettingItem(
-                            title = stringResource(Res.string.blog_notification_title),
-                            subtitle = stringResource(Res.string.blog_notification_description),
-                            switch = (blogNotificationEnabled to { viewModel.setBlogNotificationEnabled(it) }),
-                        )
-                    }
                     SettingItem(
                         title = stringResource(Res.string.buy_me_a_coffee),
                         subtitle = stringResource(Res.string.donation),

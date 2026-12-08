@@ -80,6 +80,10 @@ kotlin {
             implementation(libs.commons.io)
         }
         androidMain.dependencies {
+            implementation("com.google.mlkit:translate:17.0.3")
+            implementation("com.google.mlkit:language-id:17.0.6")
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:" + libs.versions.coroutines.android.get())
+
             api(project.dependencies.platform(libs.koin.bom))
             api(libs.koin.android)
             implementation(libs.koin.androidx.compose)

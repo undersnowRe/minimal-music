@@ -61,18 +61,6 @@ actual fun PlatformWebView(
                 color = Color.White,
                 textAlign = TextAlign.Center
             )
-            Button(
-                onClick = {
-                    openUrl("https://www.simpmusic.org/blogs/en/how-to-log-in-on-desktop-app")
-                },
-            ) {
-                Text(
-                    stringResource(Res.string.open_blog_post),
-                    style = typo().labelMedium,
-                    color = Color.DarkGray,
-                    textAlign = TextAlign.Center
-                )
-            }
         }
         aboveContent()
     }
@@ -97,18 +85,6 @@ actual fun DiscordWebView(
                 color = Color.White,
                 textAlign = TextAlign.Center
             )
-            Button(
-                onClick = {
-                    openUrl("https://www.simpmusic.org/blogs/en/how-to-log-in-to-Discord-on-desktop-app")
-                },
-            ) {
-                Text(
-                    stringResource(Res.string.open_blog_post),
-                    style = typo().labelMedium,
-                    color = Color.DarkGray,
-                    textAlign = TextAlign.Center
-                )
-            }
         }
         aboveContent()
     }

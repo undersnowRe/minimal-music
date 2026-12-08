@@ -1900,6 +1900,8 @@ class SharedViewModel(
         viewModelScope.launch { dataStoreManager.setWatchVideoInsteadOfPlayingAudio(showVideo) }
     }
 
+    fun getLyricsTranslationLanguage() = dataStoreManager.translationLanguage
+
     suspend fun requestLyricsTranslation(videoId: String) {
         val lyrics = nowPlayingScreenData.value.lyricsData?.takeIf { it.videoId == videoId } ?: return
         if (lyrics.translatedLyrics == null) getSimpMusicTranslatedLyrics(videoId, lyrics.lyrics)

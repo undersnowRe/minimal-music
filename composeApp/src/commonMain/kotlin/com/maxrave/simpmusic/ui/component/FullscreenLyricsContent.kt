@@ -1,5 +1,8 @@
 package com.maxrave.simpmusic.ui.component
 
+import com.maxrave.domain.data.model.metadata.Lyrics
+import com.maxrave.simpmusic.expect.ui.translateLyricsWithGoogle
+import kotlinx.coroutines.CancellationException
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -132,6 +135,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.lyrics_translate_action
+import simpmusic.composeapp.generated.resources.lyrics_google_translate_action
 import simpmusic.composeapp.generated.resources.lyrics_translating
 import simpmusic.composeapp.generated.resources.lyrics_translation_retry
 import simpmusic.composeapp.generated.resources.lyrics_original_action
@@ -1146,9 +1150,14 @@ private fun FullscreenLyricsList(
 ) {
     val lyricsOffsetMs by sharedViewModel.getLyricsOffsetMs().collectAsStateWithLifecycle(0)
     val translationScope = rememberCoroutineScope()
-    var showTranslation by remember(lyricsData?.videoId) { mutableStateOf(true) }
-    var translating by remember(lyricsData?.videoId) { mutableStateOf(false) }
-    var translationRequested by remember(lyricsData?.videoId) { mutableStateOf(false) }
+    val useGoogle = getPlatform() == Platform.Android
+    val translationLanguage by sharedViewModel.getLyricsTranslationLanguage().collectAsStateWithLifecycle("")
+    val original = lyricsData?.lyrics
+    var googleTranslation by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf<Lyrics?>(null) }
+    val translation = if (useGoogle) googleTranslation else lyricsData?.translatedLyrics?.first
+    var showTranslation by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf(true) }
+    var translating by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf(false) }
+    var translationRequested by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf(false) }
     Box(modifier = Modifier.fillMaxSize()) {
         Crossfade(
             targetState = lyricsData != null,
@@ -1157,7 +1166,8 @@ private fun FullscreenLyricsList(
             if (it) {
                 lyricsData?.let { lyrics ->
                     LyricsView(
-                        lyricsData = if (showTranslation) lyrics else lyrics.copy(translatedLyrics = null),
+                        lyricsData = lyrics,
+                        translation = translation.takeIf { showTranslation },
                         timeLine = sharedViewModel.timeline,
                         onLineClick = { f ->
                             sharedViewModel.onUIEvent(UIEvent.UpdateProgress(f))
@@ -1181,33 +1191,28 @@ private fun FullscreenLyricsList(
                 }
             }
         }
-        // Bottom-start, clear of the offset button at bottom-end; glass like the rest of this page's
-        // floating chrome. Shows only what the remote config places under the lyrics, and only over
-        // lyrics, as on the Apple Music player's Lyrics tab.
-        if (lyricsData != null) {
-            LyricsPromoLine(
-                backdrop = backdrop,
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(start = 12.dp, end = 72.dp, bottom = 12.dp),
-                sharedViewModel = sharedViewModel,
-            )
-        }
         // Here rather than in either layout, so portrait, landscape and Desktop all get it. Bottom-end,
         // over the dimmest lines. Glass, like the rest of this page's floating chrome.
         if (lyricsData != null) {
             TextButton(
                 enabled = !translating,
                 onClick = {
-                    if (lyricsData.translatedLyrics != null) {
+                    if (translation != null) {
                         showTranslation = !showTranslation
                     } else {
                         showTranslation = true
                         translating = true
                         translationScope.launch {
                             try {
-                                sharedViewModel.requestLyricsTranslation(lyricsData.videoId)
+                                if (useGoogle) {
+                                    googleTranslation = translateLyricsWithGoogle(lyricsData.lyrics, translationLanguage)
+                                } else {
+                                    sharedViewModel.requestLyricsTranslation(lyricsData.videoId)
+                                }
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (_: Exception) {
+                                googleTranslation = null
                             } finally {
                                 translating = false
                                 translationRequested = true
@@ -1222,8 +1227,9 @@ private fun FullscreenLyricsList(
                     stringResource(
                         when {
                             translating -> Res.string.lyrics_translating
-                            showTranslation && lyricsData.translatedLyrics != null -> Res.string.lyrics_original_action
-                            translationRequested && lyricsData.translatedLyrics == null -> Res.string.lyrics_translation_retry
+                            showTranslation && translation != null -> Res.string.lyrics_original_action
+                            translationRequested && translation == null -> Res.string.lyrics_translation_retry
+                            useGoogle -> Res.string.lyrics_google_translate_action
                             else -> Res.string.lyrics_translate_action
                         },
                     ),

@@ -943,20 +943,7 @@ fun App(
                             shouldShowUpdateDialog = false
                             viewModel.showedUpdateDialog = false
                         },
-                        confirmButton = {
-                            TextButton(
-                                onClick = {
-                                    shouldShowUpdateDialog = false
-                                    viewModel.showedUpdateDialog = false
-                                    openUrl("https://simpmusic.org/download")
-                                },
-                            ) {
-                                Text(
-                                    stringResource(Res.string.download),
-                                    style = typo().bodySmall,
-                                )
-                            }
-                        },
+                        confirmButton = {},
                         dismissButton = {
                             TextButton(
                                 onClick = {
@@ -1030,7 +1017,9 @@ fun App(
                                         ),
                                 )
                                 Markdown(
-                                    response.body,
+                                    response.body.lineSequence()
+                                        .filterNot { it.contains("simpmusic.org", ignoreCase = true) }
+                                        .joinToString("\n"),
                                     typography =
                                         markdownTypography(
                                             h1 = typo().labelLarge,

@@ -48,16 +48,5 @@ fun UnofficialBuildScreen() {
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 480.dp),
         )
-        Button(
-            onClick = { openUrl("https://simpmusic.org/download") },
-            modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
-        ) {
-            // typo() bakes a body colour into its styles; the label must take the button's own.
-            Text(
-                text = stringResource(Res.string.download),
-                style = typo().labelSmall,
-                color = MaterialTheme.colorScheme.onPrimary,
-            )
-        }
     }
 }

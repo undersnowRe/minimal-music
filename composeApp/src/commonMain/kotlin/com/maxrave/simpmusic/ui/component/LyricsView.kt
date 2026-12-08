@@ -435,6 +435,7 @@ fun LyricsView(
     footerContent: (@Composable () -> Unit)? = null,
     dataStoreManager: DataStoreManager = koinInject(),
     romanizer: LyricsRomanizerRepository = koinInject(),
+    translation: com.maxrave.domain.data.model.metadata.Lyrics? = lyricsData.translatedLyrics?.first,
 ) {
     val listState = rememberLazyListState()
     // AMLL drops blur to zero while the user is scrolling by hand (resolveBlurLevel:
@@ -547,11 +548,11 @@ fun LyricsView(
     val syncedTranslatedWordsByLineIndex =
         remember(
             displayLines,
-            lyricsData.translatedLyrics?.first?.lines,
+            translation?.lines,
         ) {
             buildSyncedTranslatedWordsByLineIndex(
                 originalLines = displayLines.lines,
-                translatedLines = lyricsData.translatedLyrics?.first?.lines.orEmpty(),
+                translatedLines = translation?.lines.orEmpty(),
                 thresholdMs = 1000L,
             )
         }
@@ -602,8 +603,7 @@ fun LyricsView(
                         lyricsData.lyrics.syncType == "LINE_SYNCED" || lyricsData.lyrics.syncType == "RICH_SYNCED" ->
                             syncedTranslatedWordsByLineIndex[index]
                         else ->
-                            lyricsData.translatedLyrics
-                                ?.first
+                            translation
                                 ?.lines
                                 ?.getOrNull(index)
                                 ?.words
