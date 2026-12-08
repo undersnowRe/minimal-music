@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_now_playing_label">再生中</string>
+    <string name="widget_now_playing_description">再生中の曲と操作ボタン</string>
+    <string name="widget_recent_label">最近再生</string>
+    <string name="widget_recent_description">再生操作と最近聴いた曲</string>
+    <string name="widget_recent_empty">再生履歴がありません</string>
+    <string name="widget_no_track">再生中の曲はありません</string>
+    <string name="widget_pause">一時停止</string>
+    <string name="widget_play">再生</string>
+    <string name="widget_next">次の曲</string>
+    <string name="widget_remove_favorite">お気に入りから削除</string>
+    <string name="widget_favorite">お気に入りに追加</string>
+</resources>

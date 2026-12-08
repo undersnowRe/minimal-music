@@ -63,6 +63,8 @@ import com.maxrave.domain.data.entities.ArtistEntity
 import com.maxrave.domain.data.entities.PlaylistEntity
 import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.domain.data.type.RecentlyType
+import com.maxrave.domain.repository.AnalyticsRepository
+import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.repository.CommonRepository
 import com.maxrave.domain.utils.toTrack
 import com.maxrave.simpmusic.MainActivity
@@ -71,6 +73,9 @@ import com.maxrave.simpmusic.extension.getColorFromPalette
 import com.maxrave.simpmusic.viewModel.SharedViewModel
 import com.maxrave.simpmusic.viewModel.UIEvent
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
@@ -105,7 +110,14 @@ private const val TILE_DECODE_PX = 256
  * Tiles open `simpmusic://…` rather than passing extras: a widget tap often arrives with the app
  * not running, and a deep link is handled the same on a cold start as on a warm one.
  */
-class PlaylistsWidget :
+internal enum class MusicWidgetLayout { LIBRARY, COMPACT, RECENT }
+
+internal class NowPlayingWidget : PlaylistsWidget(MusicWidgetLayout.COMPACT)
+internal class RecentMusicWidget : PlaylistsWidget(MusicWidgetLayout.RECENT)
+
+internal open class PlaylistsWidget(
+    private val layout: MusicWidgetLayout = MusicWidgetLayout.LIBRARY,
+) :
     GlanceAppWidget(),
     KoinComponent {
     // Exact, not the default Single: with Single the composition is laid out against the
@@ -117,6 +129,8 @@ class PlaylistsWidget :
 
     private val sharedViewModel by inject<SharedViewModel>()
     private val commonRepository by inject<CommonRepository>()
+    private val analyticsRepository by inject<AnalyticsRepository>()
+    private val songRepository by inject<SongRepository>()
     private val serviceScope by inject<CoroutineScope>(named(Config.SERVICE_SCOPE))
 
     @SuppressLint("RestrictedApi")
@@ -124,18 +138,7 @@ class PlaylistsWidget :
         context: Context,
         id: GlanceId,
     ) {
-        serviceScope.launch {
-            val controllerJob =
-                launch {
-                    sharedViewModel.controllerState.collectLatest { updateWidget(context) }
-                }
-            val nowPlayingJob =
-                launch {
-                    sharedViewModel.nowPlayingScreenData.collectLatest { updateWidget(context) }
-                }
-            controllerJob.join()
-            nowPlayingJob.join()
-        }
+        observeUpdates(context.applicationContext)
 
         provideContent {
             GlanceTheme {
@@ -165,14 +168,66 @@ class PlaylistsWidget :
                     artwork = context.loadBitmap(thumbUrl, thumbUrl + "BIGGER", PLAYER_DECODE_PX)
                 }
 
-                LaunchedEffect(Unit) {
-                    tiles =
-                        commonRepository
-                            .getAllRecentData()
-                            .firstOrNull()
-                            .orEmpty()
-                            .take(RECENT_TILE_COUNT)
-                            .mapNotNull { it.toTile(context) }
+                LaunchedEffect(layout) {
+                    when (layout) {
+                        MusicWidgetLayout.COMPACT -> Unit
+                        MusicWidgetLayout.LIBRARY -> commonRepository.getAllRecentData().collectLatest { entries ->
+                            tiles = entries.take(RECENT_TILE_COUNT).mapNotNull { it.toTile(context) }
+                        }
+                        MusicWidgetLayout.RECENT -> analyticsRepository.observeRecentPlaybackEvents(40)
+                            .collectLatest { events ->
+                                val ids = events.map { it.videoId }.filter { it.isNotBlank() }
+                                    .distinct().take(RECENT_TILE_COUNT)
+                                val songs = if (ids.isEmpty()) emptyList()
+                                    else songRepository.getSongsByListVideoId(ids).firstOrNull().orEmpty()
+                                val songsById = songs.associateBy { it.videoId }
+                                tiles = ids.mapNotNull { songsById[it]?.toTile(context) }
+                            }
+                    }
+                }
+
+                if (layout == MusicWidgetLayout.COMPACT) {
+                    Row(
+                        modifier = GlanceModifier.fillMaxSize().background(ColorProvider(bgColor.darkened()))
+                            .padding(horizontal = 8.dp)
+                            .clickable(actionStartActivity<MainActivity>()),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (artwork != null && LocalSize.current.width >= 180.dp) {
+                            Image(
+                                provider = ImageProvider(checkNotNull(artwork)),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = GlanceModifier.size(42.dp).cornerRadius(9.dp),
+                            )
+                        }
+                        Column(modifier = GlanceModifier.defaultWeight().padding(horizontal = 6.dp)) {
+                            Text(
+                                screenDataState.nowPlayingTitle.ifBlank { context.getString(R.string.widget_no_track) },
+                                maxLines = 1,
+                                style = TextStyle(color = ColorProvider(Color.White), fontWeight = FontWeight.Medium),
+                            )
+                            if (screenDataState.artistName.isNotBlank()) {
+                                Text(screenDataState.artistName, maxLines = 1, style = TextStyle(
+                                    color = ColorProvider(Color.White), fontSize = 11.sp,
+                                ))
+                            }
+                        }
+                        WidgetControl(
+                            if (controllerState.isPlaying) R.drawable.rounded_pause_24 else R.drawable.rounded_play_arrow_24,
+                            context.getString(if (controllerState.isPlaying) R.string.widget_pause else R.string.widget_play),
+                        ) { sharedViewModel.onUIEvent(UIEvent.PlayPause) }
+                        WidgetControl(R.drawable.rounded_skip_next_24, context.getString(R.string.widget_next)) {
+                            sharedViewModel.onUIEvent(UIEvent.Next)
+                        }
+                        if (LocalSize.current.width >= 250.dp && screenDataState.nowPlayingTitle.isNotBlank()) {
+                            WidgetControl(
+                                if (controllerState.isLiked) R.drawable.baseline_favorite_24 else R.drawable.baseline_favorite_border_24,
+                                context.getString(if (controllerState.isLiked) R.string.widget_remove_favorite else R.string.widget_favorite),
+                            ) { sharedViewModel.onUIEvent(UIEvent.ToggleLike) }
+                        }
+                    }
+                    return@GlanceTheme
                 }
 
                 // The outer column carries the strip's colour so that any height the launcher
@@ -310,7 +365,9 @@ class PlaylistsWidget :
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = context.getString(R.string.widget_recently_added),
+                            text = context.getString(
+                                if (layout == MusicWidgetLayout.RECENT) R.string.widget_recent_label else R.string.widget_recently_added,
+                            ),
                             style =
                                 TextStyle(
                                     color = ColorProvider(Color.White),
@@ -325,7 +382,11 @@ class PlaylistsWidget :
                         // spacers spread the row instead, leaving every cover square at any width.
                         // Shrink-only, same arithmetic as the insights rows: five 64.dp
                         // squares need 320.dp, more than the 250.dp a 4-cell widget may get.
-                        val tileSide = minOf(PLAYLIST_TILE_SIZE, (LocalSize.current.width - 36.dp) / 5)
+                        if (layout == MusicWidgetLayout.RECENT && tiles.isEmpty()) {
+                            Text(context.getString(R.string.widget_recent_empty),
+                                style = TextStyle(color = ColorProvider(Color.White), fontSize = 11.sp))
+                        }
+                        val tileSide = minOf(PLAYLIST_TILE_SIZE, (LocalSize.current.width - 36.dp) / RECENT_TILE_COUNT)
                         Row(modifier = GlanceModifier.fillMaxWidth()) {
                             tiles.forEachIndexed { index, tile ->
                                 if (index > 0) Spacer(GlanceModifier.defaultWeight())
@@ -343,12 +404,46 @@ class PlaylistsWidget :
         }
     }
 
+    private fun observeUpdates(context: Context) {
+        synchronized(updateJobs) {
+            if (updateJobs[layout]?.isActive == true) return
+            updateJobs[layout] = serviceScope.launch {
+                val playerUpdates = combine(
+                    sharedViewModel.controllerState,
+                    sharedViewModel.nowPlayingScreenData,
+                ) { _, _ -> Unit }
+                val updates = if (layout == MusicWidgetLayout.RECENT) {
+                    combine(playerUpdates, analyticsRepository.observeRecentPlaybackEvents(40)) { _, _ -> Unit }
+                } else {
+                    playerUpdates
+                }
+                updates.drop(1).collectLatest { updateWidget(context) }
+            }
+        }
+    }
+
+    private companion object {
+        val updateJobs = mutableMapOf<MusicWidgetLayout, Job>()
+    }
+
     private suspend fun updateWidget(context: Context) {
         val manager = GlanceAppWidgetManager(context)
         manager.getGlanceIds(this@PlaylistsWidget.javaClass).forEach { glanceId ->
             this@PlaylistsWidget.update(context, glanceId)
         }
     }
+}
+
+@Composable
+private fun WidgetControl(icon: Int, label: String, onClick: () -> Unit) {
+    Image(
+        provider = ImageProvider(icon),
+        contentDescription = label,
+        colorFilter = ColorFilter.tint(ColorProvider(Color.White)),
+        modifier = GlanceModifier.size(48.dp)
+            .clickable(rippleOverride = R.drawable.no_ripple) { onClick() }
+            .padding(12.dp),
+    )
 }
 
 private data class PlaylistTile(

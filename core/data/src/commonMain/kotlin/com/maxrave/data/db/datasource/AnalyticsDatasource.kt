@@ -1,5 +1,6 @@
 package com.maxrave.data.db.datasource
 
+import kotlinx.coroutines.flow.first
 import DatabaseDao
 import com.maxrave.data.librarysync.SyncChangeRecorder
 import com.maxrave.data.librarysync.newSyncId
@@ -35,10 +36,12 @@ internal class AnalyticsDatasource(
         return eventId
     }
 
+    fun observeRecentPlaybackEvents(limit: Int) = databaseDao.getPlaybackEventsByOffset(0, limit)
+
     suspend fun getPlaybackEventsByOffset(
         offset: Int,
         limit: Int,
-    ): List<PlaybackEventEntity> = databaseDao.getPlaybackEventsByOffset(offset, limit)
+    ): List<PlaybackEventEntity> = databaseDao.getPlaybackEventsByOffset(offset, limit).first()
 
     suspend fun getPlaybackEventsByOffsetAndTimestamp(
         offset: Int,

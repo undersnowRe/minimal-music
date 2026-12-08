@@ -18,6 +18,8 @@ interface AnalyticsRepository {
         listenedSecond: Long,
     ): Flow<Long>
 
+    fun observeRecentPlaybackEvents(limit: Int): Flow<List<PlaybackEventEntity>>
+
     suspend fun getPlaybackEventsByOffset(
         offset: Int,
         limit: Int,

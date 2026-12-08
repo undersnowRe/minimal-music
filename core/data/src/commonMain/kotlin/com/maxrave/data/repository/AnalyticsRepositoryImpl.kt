@@ -47,6 +47,9 @@ internal class AnalyticsRepositoryImpl(
             )
         }.flowOn(Dispatchers.IO)
 
+    override fun observeRecentPlaybackEvents(limit: Int): Flow<List<PlaybackEventEntity>> =
+        analyticsDatasource.observeRecentPlaybackEvents(limit).flowOn(Dispatchers.IO)
+
     override suspend fun getPlaybackEventsByOffset(
         offset: Int,
         limit: Int,
