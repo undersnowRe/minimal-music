@@ -24,7 +24,16 @@ class NewPipeDownloaderImpl(
     private val client =
         OkHttpClient
             .Builder()
-            .proxy(proxy)
+            .proxy(Proxy.NO_PROXY)
+            .addNetworkInterceptor { chain ->
+                val request = chain.request()
+                val host = request.url.host
+                if (!request.url.isHttps || listOf("youtube.com", "google.com", "googleapis.com", "googlevideo.com", "ytimg.com")
+                        .none { host == it || host.endsWith(".$it") }) {
+                    throw IOException("Non-Google extractor request blocked")
+                }
+                chain.proceed(request)
+            }
             .build()
 
     @Throws(IOException::class, ReCaptchaException::class)
@@ -131,7 +140,6 @@ class NewPipeUtils(
         videoId: String,
     ): String? =
         try {
-            Logger.d("NewPipeUtils", "Getting stream url: ${format.url ?: format.signatureCipher}")
             val url =
                 format.url ?: format.signatureCipher?.let { signatureCipher ->
                     val params = parseQueryString(signatureCipher)

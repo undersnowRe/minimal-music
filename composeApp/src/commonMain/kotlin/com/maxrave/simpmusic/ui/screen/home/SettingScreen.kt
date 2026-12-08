@@ -1,5 +1,8 @@
 package com.maxrave.simpmusic.ui.screen.home
 
+import simpmusic.composeapp.generated.resources.privacy_backup_contents
+import simpmusic.composeapp.generated.resources.privacy_auto_backup_contents
+import simpmusic.composeapp.generated.resources.privacy_lyrics_contribution
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
@@ -2045,8 +2048,21 @@ fun SettingScreen(
                     )
                     SettingItem(
                         title = stringResource(Res.string.help_build_lyrics_database),
-                        subtitle = stringResource(Res.string.help_build_lyrics_database_description),
-                        switch = (helpBuildLyricsDatabase to { viewModel.setHelpBuildLyricsDatabase(it) }),
+                        subtitle = stringResource(Res.string.privacy_lyrics_contribution),
+                        switch = (helpBuildLyricsDatabase to { enabled ->
+                            if (enabled) {
+                                viewModel.setAlertData(
+                                    SettingAlertState(
+                                        title = runBlocking { getString(Res.string.help_build_lyrics_database) },
+                                        message = runBlocking { getString(Res.string.privacy_lyrics_contribution) },
+                                        confirm = runBlocking { getString(Res.string.ok) } to { viewModel.setHelpBuildLyricsDatabase(true) },
+                                        dismiss = runBlocking { getString(Res.string.cancel) },
+                                    ),
+                                )
+                            } else {
+                                viewModel.setHelpBuildLyricsDatabase(false)
+                            }
+                        }),
                     )
                     SettingItem(
                         title = stringResource(Res.string.contributor_name),
@@ -2774,8 +2790,21 @@ fun SettingScreen(
                     if (getPlatform() == Platform.Android) {
                         SettingItem(
                             title = stringResource(Res.string.auto_backup),
-                            subtitle = stringResource(Res.string.auto_backup_description),
-                            switch = (autoBackupEnabled to { viewModel.setAutoBackupEnabled(it) }),
+                            subtitle = stringResource(Res.string.privacy_auto_backup_contents),
+                            switch = (autoBackupEnabled to { enabled ->
+                                if (enabled) {
+                                    viewModel.setAlertData(
+                                        SettingAlertState(
+                                            title = runBlocking { getString(Res.string.auto_backup) },
+                                            message = runBlocking { getString(Res.string.privacy_auto_backup_contents) },
+                                            confirm = runBlocking { getString(Res.string.ok) } to { viewModel.setAutoBackupEnabled(true) },
+                                            dismiss = runBlocking { getString(Res.string.cancel) },
+                                        ),
+                                    )
+                                } else {
+                                    viewModel.setAutoBackupEnabled(false)
+                                }
+                            }),
                         )
                         AnimatedVisibility(visible = autoBackupEnabled) {
                             Column {
@@ -2879,11 +2908,18 @@ fun SettingScreen(
                     }
                     SettingItem(
                         title = stringResource(Res.string.backup),
-                        subtitle = stringResource(Res.string.save_all_your_playlist_data),
+                        subtitle = stringResource(Res.string.privacy_backup_contents),
                         onClick = {
-                            coroutineScope.launch {
-                                backupLauncher.launch()
-                            }
+                            viewModel.setAlertData(
+                                SettingAlertState(
+                                    title = runBlocking { getString(Res.string.backup) },
+                                    message = runBlocking { getString(Res.string.privacy_backup_contents) },
+                                    confirm = runBlocking { getString(Res.string.ok) } to {
+                                        coroutineScope.launch { backupLauncher.launch() }
+                                    },
+                                    dismiss = runBlocking { getString(Res.string.cancel) },
+                                ),
+                            )
                         },
                     )
                     SettingItem(

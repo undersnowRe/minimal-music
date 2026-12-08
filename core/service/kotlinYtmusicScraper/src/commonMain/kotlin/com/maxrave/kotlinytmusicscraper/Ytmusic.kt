@@ -30,7 +30,6 @@ import com.maxrave.kotlinytmusicscraper.models.response.DownloadProgress
 import com.maxrave.kotlinytmusicscraper.models.response.RemoteConfig
 import com.maxrave.kotlinytmusicscraper.utils.parseCookieString
 import com.maxrave.kotlinytmusicscraper.utils.sha1
-import com.maxrave.ktorext.curl.CurlLogger
 import com.maxrave.ktorext.encoding.brotli
 import com.maxrave.ktorext.getEngine
 import com.maxrave.logger.Logger
@@ -42,10 +41,10 @@ import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.compression.ContentEncoding
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.contentnegotiation.exclude
+import io.ktor.client.plugins.api.SendingRequest
+import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.DEFAULT
-import io.ktor.client.plugins.logging.LogLevel
-import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.accept
 import io.ktor.client.request.get
@@ -97,6 +96,22 @@ private const val DOWNLOAD_USER_AGENT =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
         "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 private const val DEFAULT_PARALLEL_DOWNLOADS = 4
+private val ProtectYouTubeSession = createClientPlugin("ProtectYouTubeSession") {
+    on(SendingRequest) { request, _ ->
+        val headers = request.headers
+        val carriesSession = listOf(
+            "Cookie", "Set-Cookie", "X-Goog-Authuser",
+            "X-Goog-Pageid", "X-Goog-Visitor-Id",
+        ).any { headers[it] != null } || headers["Authorization"]?.startsWith("SAPISID", ignoreCase = true) == true
+        if (carriesSession) {
+            check(request.url.protocol.name == "https" && request.url.build().port == 443 &&
+                request.url.host in setOf("music.youtube.com", "www.youtube.com", "youtubei.googleapis.com")) {
+                "YouTube session request blocked outside its HTTPS endpoints"
+            }
+        }
+    }
+}
+
 private const val CHUNK_SIZE = 1024L * 1024L // 1MB per chunk
 
 class Ytmusic {
@@ -114,7 +129,7 @@ class Ytmusic {
             expectSuccess = true
             install(HttpRedirect) {
                 checkHttpMethod = false
-                allowHttpsDowngrade = true
+                allowHttpsDowngrade = false
             }
             // Disable logging for download - significantly improves performance
             // Note: Don't install Logging plugin for download client
@@ -171,9 +186,8 @@ class Ytmusic {
     private fun createClient() =
         HttpClient(getEngine()) {
             expectSuccess = true
-            install(CurlLogger) {
-                logger = { Logger.d(TAG, it) }
-            }
+            install(ProtectYouTubeSession)
+            followRedirects = false
             // Every rejected sign-in on this client lands in the app log in one place. Host and path
             // only: the query and headers carry the cookie and the account.
             HttpResponseValidator {
@@ -185,14 +199,6 @@ class Ytmusic {
                         Logger.w("Auth", "YouTube: ${request.url.host}${request.url.encodedPath} answered ${status.value}")
                     }
                 }
-            }
-            install(HttpRedirect) {
-                checkHttpMethod = false
-                allowHttpsDowngrade = true
-            }
-            install(Logging) {
-                logger = io.ktor.client.plugins.logging.Logger.DEFAULT
-                level = LogLevel.ALL
             }
             install(ContentNegotiation) {
                 protobuf()
@@ -256,7 +262,6 @@ class Ytmusic {
                     val currentTime = now().toInstant(TimeZone.currentSystemDefault()).epochSeconds / 1000
                     val sapisidCookie = cookieMap["SAPISID"] ?: cookieMap["__Secure-3PAPISID"]
                     val sapisidHash = sha1("$currentTime $sapisidCookie https://music.youtube.com")
-                    Logger.d(TAG, "SAPI SID Hash: SAPISIDHASH ${currentTime}_$sapisidHash")
                     append("Authorization", "SAPISIDHASH ${currentTime}_$sapisidHash")
                 }
             }
@@ -272,7 +277,6 @@ class Ytmusic {
             val currentTime = now().toInstant(TimeZone.currentSystemDefault()).epochSeconds / 1000
             val sapisidCookie = cookieMap["SAPISID"] ?: cookieMap["__Secure-3PAPISID"]
             val sapisidHash = sha1("$currentTime $sapisidCookie https://music.youtube.com")
-            Logger.d(TAG, "SAPI SID Hash: SAPISIDHASH ${currentTime}_$sapisidHash")
             "SAPISIDHASH ${currentTime}_$sapisidHash"
         }
 
@@ -520,7 +524,7 @@ class Ytmusic {
     }
 
     suspend fun getSuggestQuery(query: String) =
-        httpClient.get("http://suggestqueries.google.com/complete/search") {
+        httpClient.get("https://suggestqueries.google.com/complete/search") {
             contentType(ContentType.Application.Json)
             parameter("client", "firefox")
             parameter("ds", "yt")

@@ -226,7 +226,6 @@ fun LoginScreen(
                     },
                     clearCookies = true,
                 ) { url ->
-                    Logger.d("LogInScreen", "Current URL: $url")
                     if (url == Config.YOUTUBE_MUSIC_MAIN_URL) {
                         coroutineScope.launch {
                             val success =

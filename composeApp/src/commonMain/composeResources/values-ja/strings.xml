@@ -994,4 +994,7 @@
     <string name="lyrics_translating">翻訳中…</string>
     <string name="lyrics_translation_retry">翻訳なし・再試行</string>
     <string name="lyrics_google_translate_action">Googleで翻訳</string>
+    <string name="privacy_backup_contents">書き出すファイルにはアカウント情報とログイン情報が含まれます。保存先に選んだサービスから読み取れる場合があります。</string>
+    <string name="privacy_auto_backup_contents">アカウント情報とログイン情報を含むバックアップを、Downloads/SimpMusicに自動で保存します。</string>
+    <string name="privacy_lyrics_contribution">保存した歌詞と、ここで入力した投稿者名・メールアドレスをSimpMusicの歌詞サービスに送信します。</string>
 </resources>

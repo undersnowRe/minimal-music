@@ -70,13 +70,6 @@ class SpotifyClient {
                 }
             }
             install(HttpCache)
-            install(Logging) {
-                logger = Logger.DEFAULT
-                level = LogLevel.ALL
-            }
-            install(CurlLogger) {
-                logger = { Logger.DEFAULT.log(it) }
-            }
             install(HttpSend) {
                 maxSendCount = 100
             }

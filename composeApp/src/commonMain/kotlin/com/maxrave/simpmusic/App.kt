@@ -240,7 +240,6 @@ fun App(
     LaunchedEffect(intent) {
         val intent = intent ?: return@LaunchedEffect
         val data = intent.data
-        Logger.d("MainActivity", "onCreate: $data")
         if (data != null) {
             if (data.scheme == "simpmusic" && data.host == "notification") {
                 viewModel.setIntent(null)
@@ -394,7 +393,6 @@ fun App(
                     }
                 }
             } else {
-                Logger.d("MainActivity", "onCreate: $data")
                 when (val path = data.pathSegments.firstOrNull()) {
                     "playlist" -> {
                         data

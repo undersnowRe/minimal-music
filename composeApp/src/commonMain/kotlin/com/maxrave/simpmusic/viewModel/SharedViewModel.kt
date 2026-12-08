@@ -935,10 +935,8 @@ class SharedViewModel(
     }
 
     /**
-     * Delete lyrics in the song menu, for [shown], the lyrics on screen when it was tapped, with the song and
-     * the ids they carry. They go from this device with their saved translation, and from the screen if it
-     * still shows them. SimpMusic lyrics, and a SimpMusic translation shown with them, are also taken off the
-     * server on their own, with nothing waiting for it; see [removeFromSimpMusic].
+     * Removes the displayed lyrics and associated translation from this device.
+     * Provider IDs are retained only in the local list of dismissed lyrics.
      */
     fun deleteLyrics(shown: NowPlayingScreenData.LyricsData) {
         val videoId = shown.videoId
@@ -960,41 +958,6 @@ class SharedViewModel(
                     translatedId?.let { LyricsProvider.SIMPMUSIC.name to it },
                 ),
             )
-        }
-        val lyricsId = shown.lyrics.simpMusicLyrics?.id
-        if (shown.lyricsProvider == LyricsProvider.SIMPMUSIC && lyricsId != null) {
-            viewModelScope.launch { removeFromSimpMusic(lyricsId, translated = false) }
-        }
-        if (translatedId != null) {
-            viewModelScope.launch { removeFromSimpMusic(translatedId, translated = true) }
-        }
-    }
-
-    /**
-     * Deletes SimpMusic lyrics or a translation [id] on the server under the contributor email, which the server
-     * checks against the one it was contributed with. Without an email, or when the server refuses (someone
-     * else's), it is voted down instead.
-     */
-    private suspend fun removeFromSimpMusic(
-        id: String,
-        translated: Boolean,
-    ) {
-        val email = dataStoreManager.contributorEmail.first().trim()
-        val deleted =
-            email.isNotEmpty() &&
-                (
-                    if (translated) {
-                        lyricsCanvasRepository.deleteSimpMusicTranslatedLyrics(id, email)
-                    } else {
-                        lyricsCanvasRepository.deleteSimpMusicLyrics(id, email)
-                    }
-                ).first() is Resource.Success
-        if (!deleted) {
-            if (translated) {
-                lyricsCanvasRepository.voteSimpMusicTranslatedLyrics(id, false).first()
-            } else {
-                lyricsCanvasRepository.voteSimpMusicLyrics(id, false).first()
-            }
         }
     }
 
@@ -2290,25 +2253,6 @@ class SharedViewModel(
 
     fun downloadFileDone() {
         _downloadFileProgress.value = DownloadProgress.INIT
-    }
-
-    fun onDoneReview(isDismissOnly: Boolean = true) {
-        viewModelScope.launch {
-            if (!isDismissOnly) {
-                dataStoreManager.doneOpenAppTime()
-            } else {
-                dataStoreManager.openApp()
-            }
-        }
-    }
-
-    fun onDoneRequestingShareLyrics(contributor: Pair<String, String>? = null) {
-        viewModelScope.launch {
-            dataStoreManager.setHelpBuildLyricsDatabase(true)
-            dataStoreManager.setContributorLyricsDatabase(
-                contributor,
-            )
-        }
     }
 
     fun setBitmap(bitmap: ImageBitmap?) {

@@ -1183,4 +1183,7 @@
     <string name="lyrics_translating">Translating…</string>
     <string name="lyrics_translation_retry">No translation · Retry</string>
     <string name="lyrics_google_translate_action">Translate with Google</string>
+    <string name="privacy_backup_contents">The exported file includes account information and sign-in credentials. The destination you choose can read it.</string>
+    <string name="privacy_auto_backup_contents">Automatically save backups containing account information and sign-in credentials to Downloads/SimpMusic.</string>
+    <string name="privacy_lyrics_contribution">Send saved lyrics, the contributor name and the email you enter to the SimpMusic lyrics service.</string>
 </resources>

@@ -1989,7 +1989,7 @@ internal class DataStoreManagerImpl(
         val LOCAL_PLAYLIST_FILTER = stringPreferencesKey("local_playlist_filter")
         val YOUTUBE_SUBTITLE_LANGUAGE = stringPreferencesKey("youtube_subtitle_language")
         val PREFERRED_AUDIO_LANGUAGE = stringPreferencesKey("preferred_audio_language")
-        val HELP_BUILD_LYRICS_DATABASE = stringPreferencesKey("help_build_lyrics_database")
+        val HELP_BUILD_LYRICS_DATABASE = stringPreferencesKey("lyrics_contribution_with_details_confirmed")
         val CONTRIBUTOR_NAME = stringPreferencesKey("contributor_name")
         val CONTRIBUTOR_EMAIL = stringPreferencesKey("contributor_email")
 
@@ -2014,7 +2014,7 @@ internal class DataStoreManagerImpl(
         val BLOG_NOTIFICATION_ENABLED = stringPreferencesKey("blog_notification_enabled")
 
         // Auto Backup
-        val AUTO_BACKUP_ENABLED = stringPreferencesKey("auto_backup_enabled")
+        val AUTO_BACKUP_ENABLED = stringPreferencesKey("auto_backup_with_account_data_confirmed")
         val AUTO_BACKUP_FREQUENCY = stringPreferencesKey("auto_backup_frequency")
         val AUTO_BACKUP_MAX_FILES = intPreferencesKey("auto_backup_max_files")
         val AUTO_BACKUP_LAST_TIME = longPreferencesKey("auto_backup_last_time")

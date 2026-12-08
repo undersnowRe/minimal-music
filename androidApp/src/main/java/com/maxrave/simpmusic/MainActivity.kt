@@ -110,7 +110,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        Logger.d("MainActivity", "onNewIntent: $intent")
         viewModel.setIntent(
             GenericIntent(
                 action = intent.action,

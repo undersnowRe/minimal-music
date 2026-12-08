@@ -10,6 +10,8 @@ import android.webkit.JsResult
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebView
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebViewClient
 import android.widget.TextView
 import androidx.compose.foundation.layout.Box
@@ -67,6 +69,7 @@ actual fun PlatformWebView(
     // Once per visit: Retry rebuilds the WebView, and clearing again would drop a sign-in that
     // finished before the renderer was killed.
     val cookiesCleared = remember { AtomicBoolean(false) }
+    val isGoogleSignIn = android.net.Uri.parse(initUrl).host == "accounts.google.com"
     Box {
         ManagedWebView { onRendererGone ->
             layoutParams =
@@ -76,6 +79,16 @@ actual fun PlatformWebView(
                 )
             webViewClient =
                 object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                        isGoogleSignIn && request.isForMainFrame && !request.url.isGoogleSignInPage()
+
+                    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                        if (isGoogleSignIn && !request.url.isGoogleSignInResource()) {
+                            return WebResourceResponse("text/plain", "UTF-8", 403, "Blocked", emptyMap(), null)
+                        }
+                        return null
+                    }
+
                     override fun onPageFinished(
                         view: WebView?,
                         url: String?,
@@ -92,6 +105,7 @@ actual fun PlatformWebView(
                 }
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            if (isGoogleSignIn) CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
 
             // Runs inside the factory, so after ManagedWebView's startup has finished.
             if (clearCookies && cookiesCleared.compareAndSet(false, true)) {
@@ -297,3 +311,16 @@ const val JS_SNIPPET =
 private const val MOTOROLA = "motorola"
 private const val SAMSUNG_USER_AGENT =
     "Mozilla/5.0 (Linux; Android 14; SM-S921U; Build/UP1A.231005.007) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.363"
+
+
+private fun android.net.Uri.isGoogleSignInPage(): Boolean =
+    scheme == "https" && port in listOf(-1, 443) &&
+        host in setOf("accounts.google.com", "www.google.com", "consent.google.com",
+            "www.youtube.com", "music.youtube.com", "consent.youtube.com")
+
+private fun android.net.Uri.isGoogleSignInResource(): Boolean {
+    val domain = host ?: return false
+    return scheme == "https" && port in listOf(-1, 443) &&
+        listOf("google.com", "gstatic.com", "googleusercontent.com", "googleapis.com", "youtube.com", "ytimg.com")
+            .any { domain == it || domain.endsWith(".$it") }
+}
