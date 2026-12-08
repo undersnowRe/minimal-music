@@ -2,6 +2,21 @@ package com.maxrave.simpmusic.ui.component
 
 import com.maxrave.domain.data.model.metadata.Lyrics
 import com.maxrave.simpmusic.expect.ui.translateLyricsWithGoogle
+import com.maxrave.simpmusic.expect.ui.LyricsTranslationException
+import com.maxrave.simpmusic.expect.ui.TranslationFailure
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import simpmusic.composeapp.generated.resources.lyrics_translation_failed
+import simpmusic.composeapp.generated.resources.lyrics_translation_on_device
+import simpmusic.composeapp.generated.resources.lyrics_translation_timeout
+import simpmusic.composeapp.generated.resources.lyrics_translation_model_error
+import simpmusic.composeapp.generated.resources.lyrics_translation_language_error
+import simpmusic.composeapp.generated.resources.lyrics_translation_same_language
 import kotlinx.coroutines.CancellationException
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.AnimatedVisibility
@@ -135,7 +150,6 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.lyrics_translate_action
-import simpmusic.composeapp.generated.resources.lyrics_google_translate_action
 import simpmusic.composeapp.generated.resources.lyrics_translating
 import simpmusic.composeapp.generated.resources.lyrics_translation_retry
 import simpmusic.composeapp.generated.resources.lyrics_original_action
@@ -1149,15 +1163,44 @@ private fun FullscreenLyricsList(
     backdrop: PlatformBackdrop,
 ) {
     val lyricsOffsetMs by sharedViewModel.getLyricsOffsetMs().collectAsStateWithLifecycle(0)
-    val translationScope = rememberCoroutineScope()
     val useGoogle = getPlatform() == Platform.Android
     val translationLanguage by sharedViewModel.getLyricsTranslationLanguage().collectAsStateWithLifecycle("")
     val original = lyricsData?.lyrics
     var googleTranslation by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf<Lyrics?>(null) }
-    val translation = if (useGoogle) googleTranslation else lyricsData?.translatedLyrics?.first
+    val translation = googleTranslation ?: lyricsData?.translatedLyrics?.first
     var showTranslation by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf(true) }
     var translating by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf(false) }
     var translationRequested by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf(false) }
+    var requestAttempt by remember(lyricsData?.videoId, original, translationLanguage) { mutableIntStateOf(0) }
+    var failure by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf<TranslationFailure?>(null) }
+    // Changing tracks, lyrics, language or leaving this screen cancels its request.
+    LaunchedEffect(lyricsData?.videoId, original, translationLanguage, requestAttempt) {
+        if (requestAttempt == 0 || lyricsData == null) return@LaunchedEffect
+        translating = true
+        failure = null
+        try {
+            val completed = withTimeoutOrNull(180_000L) {
+                if (useGoogle) {
+                    googleTranslation = translateLyricsWithGoogle(lyricsData.lyrics, translationLanguage)
+                } else {
+                    if (!sharedViewModel.requestLyricsTranslation(lyricsData.videoId)) {
+                        failure = TranslationFailure.EMPTY
+                    }
+                }
+                true
+            }
+            if (completed == null) failure = TranslationFailure.TIMEOUT
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: LyricsTranslationException) {
+            failure = error.reason
+        } catch (_: Exception) {
+            failure = TranslationFailure.EMPTY
+        } finally {
+            translating = false
+            translationRequested = true
+        }
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         Crossfade(
             targetState = lyricsData != null,
@@ -1191,50 +1234,75 @@ private fun FullscreenLyricsList(
                 }
             }
         }
-        // Here rather than in either layout, so portrait, landscape and Desktop all get it. Bottom-end,
-        // over the dimmest lines. Glass, like the rest of this page's floating chrome.
+        // A small tonal control uses the same typography as the player, without a blur layer.
         if (lyricsData != null) {
-            TextButton(
-                enabled = !translating,
-                onClick = {
-                    if (translation != null) {
-                        showTranslation = !showTranslation
-                    } else {
-                        showTranslation = true
-                        translating = true
-                        translationScope.launch {
-                            try {
-                                if (useGoogle) {
-                                    googleTranslation = translateLyricsWithGoogle(lyricsData.lyrics, translationLanguage)
-                                } else {
-                                    sharedViewModel.requestLyricsTranslation(lyricsData.videoId)
-                                }
-                            } catch (error: CancellationException) {
-                                throw error
-                            } catch (_: Exception) {
-                                googleTranslation = null
-                            } finally {
-                                translating = false
-                                translationRequested = true
-                            }
-                        }
-                    }
-                },
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 44.dp)
-                    .liquidGlass(backdrop, RoundedCornerShape(24.dp)),
+            Column(
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = 24.dp, end = 76.dp, bottom = 12.dp),
+                horizontalAlignment = Alignment.Start,
             ) {
-                Text(
-                    stringResource(
-                        when {
-                            translating -> Res.string.lyrics_translating
-                            showTranslation && translation != null -> Res.string.lyrics_original_action
-                            translationRequested && translation == null -> Res.string.lyrics_translation_retry
-                            useGoogle -> Res.string.lyrics_google_translate_action
-                            else -> Res.string.lyrics_translate_action
-                        },
+                TextButton(
+                    enabled = !translating,
+                    colors = ButtonDefaults.textButtonColors(
+                        containerColor = Color.Black.copy(alpha = 0.55f),
+                        contentColor = Color.White,
+                        disabledContainerColor = Color.Black.copy(alpha = 0.55f),
+                        disabledContentColor = Color.White.copy(alpha = 0.7f),
                     ),
-                    color = Color.White,
-                )
+                    onClick = {
+                        if (translation != null) {
+                            showTranslation = !showTranslation
+                        } else {
+                            showTranslation = true
+                            translating = true
+                            requestAttempt++
+                        }
+                    },
+                ) {
+                    if (translating) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(14.dp),
+                            color = Color.White,
+                            strokeWidth = 1.5.dp,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Text(
+                        stringResource(
+                            when {
+                                translating -> Res.string.lyrics_translating
+                                showTranslation && translation != null -> Res.string.lyrics_original_action
+                                translationRequested && translation == null -> Res.string.lyrics_translation_retry
+                                else -> Res.string.lyrics_translate_action
+                            },
+                        ),
+                        style = typo().labelMedium,
+                        color = Color.White,
+                    )
+                }
+                if (googleTranslation != null && showTranslation) {
+                    Text(
+                        text = stringResource(Res.string.lyrics_translation_on_device),
+                        style = typo().labelSmall,
+                        color = Color.White.copy(alpha = 0.7f),
+                    )
+                }
+                if (failure != null && translation == null) {
+                    Text(
+                        text = stringResource(
+                            when (failure) {
+                                TranslationFailure.TIMEOUT -> Res.string.lyrics_translation_timeout
+                                TranslationFailure.MODEL -> Res.string.lyrics_translation_model_error
+                                TranslationFailure.LANGUAGE -> Res.string.lyrics_translation_language_error
+                                TranslationFailure.SAME_LANGUAGE -> Res.string.lyrics_translation_same_language
+                                else -> Res.string.lyrics_translation_failed
+                            },
+                        ),
+                        style = typo().labelSmall,
+                        color = Color.White.copy(alpha = 0.8f),
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
             }
         }
         if (lyricsData.hasTiming()) {

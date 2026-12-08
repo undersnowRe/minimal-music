@@ -1,0 +1,1318 @@
+Type-safe project accessors is an incubating feature.
+
+> Configure project :aiService
+WARNING: The option setting 'android.usesSdkInManifest.disallowed=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.sdk.defaultTargetSdkToCompileSdkIfUnset=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.r8.optimizedResourceShrinking=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.defaults.buildfeatures.resvalues=true' is deprecated.
+The current default is 'false'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.nonFinalResIds=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The 'commonTest' source directory exists, but android host tests are not enabled. To enable android host tests, add `withHostTest {}` to your android target configuration in the Gradle build file.
+Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to suppress this warning.
+w: ⚠️ Native task 'iosSimulatorArm64Test' is disabled
+Task 'iosSimulatorArm64Test' for target 'ios_simulator_arm64' cannot run on the current host (windows-aarch64).
+Reason: simulator tests require macOS
+Solution: To suppress this warning, add 'kotlin.native.ignoreDisabledTargets=true' to gradle.properties.
+
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :androidApp
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+
+> Configure project :autoEqService
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :cast
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+
+> Configure project :cast-empty
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+
+> Configure project :common
+WARNING: The 'androidHostTest' source directory exists, but android host tests are not enabled. To enable android host tests, add `withHostTest {}` to your android target configuration in the Gradle build file.
+Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to suppress this warning.
+WARNING: The 'androidDeviceTest' source directory exists, but android device tests are not enabled. To enable android device tests, add `withDeviceTest {}` to your android target configuration in the Gradle build file.
+Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to suppress this warning.
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :composeApp
+WARNING: The 'commonTest' source directory exists, but android host tests are not enabled. To enable android host tests, add `withHostTest {}` to your android target configuration in the Gradle build file.
+Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to suppress this warning.
+
+> Configure project :crashlytics
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+
+> Configure project :crashlytics-empty
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+
+> Configure project :data
+WARNING: The 'commonTest' source directory exists, but android host tests are not enabled. To enable android host tests, add `withHostTest {}` to your android target configuration in the Gradle build file.
+Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to suppress this warning.
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :discord
+WARNING: The 'commonTest' source directory exists, but android host tests are not enabled. To enable android host tests, add `withHostTest {}` to your android target configuration in the Gradle build file.
+Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to suppress this warning.
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :domain
+WARNING: The 'commonTest' source directory exists, but android host tests are not enabled. To enable android host tests, add `withHostTest {}` to your android target configuration in the Gradle build file.
+Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to suppress this warning.
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :kizzy
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :kotlinYtmusicScraper
+WARNING: The 'commonTest' source directory exists, but android host tests are not enabled. To enable android host tests, add `withHostTest {}` to your android target configuration in the Gradle build file.
+Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to suppress this warning.
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :ktorExt
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :lastfm
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :lastfm-empty
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :listenTogether
+WARNING: The 'commonTest' source directory exists, but android host tests are not enabled. To enable android host tests, add `withHostTest {}` to your android target configuration in the Gradle build file.
+Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to suppress this warning.
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :lyricsService
+WARNING: The 'commonTest' source directory exists, but android host tests are not enabled. To enable android host tests, add `withHostTest {}` to your android target configuration in the Gradle build file.
+Add android.sync.suppressAgpWarnings=GENERIC to the gradle.properties file to suppress this warning.
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :media3
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+
+> Configure project :media3-ui
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+
+> Configure project :spotify
+w: ⚠️ Disabled Kotlin/Native Targets
+The following Kotlin/Native targets cannot be built on this machine and are disabled:
+iosArm64, iosSimulatorArm64
+Solution: To hide this message, add 'kotlin.native.ignoreDisabledTargets=true' to the Gradle properties.
+
+w: ⚠️ The host platform is not supported by Kotlin/Native
+The Kotlin/Native compiler does not support your current host platform: windows-aarch64.
+
+Compilation of Kotlin/Native targets is only possible on the following host platforms:
+* Linux (x86_64)
+* Windows (x86_64)
+* macOS (arm64)
+* macOS (x86_64)
+
+Your platform is not on this list, so the Kotlin/Native compiler cannot be executed.
+Solutions:
+ * Run your build on one of the supported host platforms (listed above).
+ * If using a CI/CD service, configure your build pipeline to use a supported runner (e.g., a Linux x86_64 agent).
+See https://kotlinlang.org/docs/native-target-support.html for more details.
+
+
+> Configure project :vivoAndroidApp
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+
+> Task :aiService:kmpPartiallyResolvedDependenciesChecker
+> Task :aiService:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :common:kmpPartiallyResolvedDependenciesChecker
+> Task :common:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :common:compileKotlinJvm UP-TO-DATE
+> Task :common:compileJvmMainJava NO-SOURCE
+> Task :common:jvmProcessResources NO-SOURCE
+> Task :common:processJvmMainResources SKIPPED
+> Task :common:jvmMainClasses UP-TO-DATE
+> Task :common:jvmJar UP-TO-DATE
+> Task :domain:kmpPartiallyResolvedDependenciesChecker
+> Task :domain:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain:kspKotlinJvm SKIPPED
+> Task :domain:compileKotlinJvm UP-TO-DATE
+> Task :domain:compileJvmMainJava NO-SOURCE
+> Task :domain:jvmProcessResources NO-SOURCE
+> Task :domain:processJvmMainResources SKIPPED
+> Task :domain:jvmMainClasses UP-TO-DATE
+> Task :domain:jvmJar UP-TO-DATE
+> Task :aiService:compileKotlinJvm UP-TO-DATE
+> Task :aiService:compileJvmMainJava NO-SOURCE
+> Task :aiService:jvmProcessResources NO-SOURCE
+> Task :aiService:processJvmMainResources SKIPPED
+> Task :aiService:jvmMainClasses UP-TO-DATE
+> Task :aiService:jvmJar UP-TO-DATE
+> Task :autoEqService:kmpPartiallyResolvedDependenciesChecker
+> Task :autoEqService:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ktorExt:kmpPartiallyResolvedDependenciesChecker
+> Task :ktorExt:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ktorExt:compileKotlinJvm UP-TO-DATE
+> Task :ktorExt:compileJvmMainJava NO-SOURCE
+> Task :ktorExt:jvmProcessResources NO-SOURCE
+> Task :ktorExt:processJvmMainResources SKIPPED
+> Task :ktorExt:jvmMainClasses UP-TO-DATE
+> Task :ktorExt:jvmJar UP-TO-DATE
+> Task :autoEqService:compileKotlinJvm UP-TO-DATE
+> Task :autoEqService:compileJvmMainJava NO-SOURCE
+> Task :autoEqService:jvmProcessResources NO-SOURCE
+> Task :autoEqService:processJvmMainResources SKIPPED
+> Task :autoEqService:jvmMainClasses UP-TO-DATE
+> Task :autoEqService:jvmJar UP-TO-DATE
+
+> Task :composeApp:checkJvmMainComposeLibrariesCompatibility
+w: Skiko dependencies' versions are incompatible.
+    io.coil-kt.coil3:coil-core-jvm:3.6.3
+    \--- org.jetbrains.skiko:skiko:0.150.1 -> 0.156.1
+
+This may lead to compilation errors or unexpected behavior at runtime.
+Such version mismatch might be caused by dependency constraints in one of the included libraries.
+You can inspect resulted dependencies tree via `./gradlew :composeApp:dependencies  --configuration jvmRuntimeClasspath`.
+See more details in Gradle documentation: https://docs.gradle.org/current/userguide/viewing_debugging_dependencies.html#sec:listing-dependencies
+If the mismatch is expected, you can exclude a library from this check:
+    compose { dependencyCompatibility { exclude("<group>") } }
+
+Note: Skiko is considered implementation detail in Compose Multiplatform and might be incompatible across versions.
+Please align Skiko dependencies to the same version. If possible, avoid direct Skiko references and use Compose APIs instead.
+
+
+> Task :composeApp:kmpPartiallyResolvedDependenciesChecker
+> Task :composeApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :composeApp:convertXmlValueResourcesForCommonMain UP-TO-DATE
+> Task :composeApp:copyNonXmlValueResourcesForCommonMain UP-TO-DATE
+> Task :composeApp:prepareComposeResourcesTaskForCommonMain UP-TO-DATE
+> Task :composeApp:generateResourceAccessorsForCommonMain UP-TO-DATE
+> Task :composeApp:convertXmlValueResourcesForJvmMain NO-SOURCE
+> Task :composeApp:copyNonXmlValueResourcesForJvmMain NO-SOURCE
+> Task :composeApp:prepareComposeResourcesTaskForJvmMain NO-SOURCE
+> Task :composeApp:generateResourceAccessorsForJvmMain NO-SOURCE
+> Task :composeApp:generateActualResourceCollectorsForJvmMain UP-TO-DATE
+> Task :composeApp:generateBuildKonfig
+> Task :composeApp:generateComposeResClass UP-TO-DATE
+> Task :composeApp:generateExpectResourceCollectorsForCommonMain UP-TO-DATE
+> Task :data:kmpPartiallyResolvedDependenciesChecker
+> Task :data:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :discord:kmpPartiallyResolvedDependenciesChecker
+> Task :discord:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :discord:compileKotlinJvm UP-TO-DATE
+> Task :discord:compileJvmMainJava NO-SOURCE
+> Task :discord:jvmProcessResources NO-SOURCE
+> Task :discord:processJvmMainResources SKIPPED
+> Task :discord:jvmMainClasses UP-TO-DATE
+> Task :discord:jvmJar UP-TO-DATE
+> Task :kizzy:kmpPartiallyResolvedDependenciesChecker
+> Task :kizzy:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :kizzy:compileKotlinJvm UP-TO-DATE
+> Task :kizzy:compileJvmMainJava NO-SOURCE
+> Task :kizzy:jvmProcessResources NO-SOURCE
+> Task :kizzy:processJvmMainResources SKIPPED
+> Task :kizzy:jvmMainClasses UP-TO-DATE
+> Task :kizzy:jvmJar UP-TO-DATE
+> Task :kotlinYtmusicScraper:kmpPartiallyResolvedDependenciesChecker
+> Task :kotlinYtmusicScraper:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :kotlinYtmusicScraper:compileKotlinJvm UP-TO-DATE
+> Task :kotlinYtmusicScraper:compileJvmMainJava NO-SOURCE
+> Task :kotlinYtmusicScraper:jvmProcessResources NO-SOURCE
+> Task :kotlinYtmusicScraper:processJvmMainResources SKIPPED
+> Task :kotlinYtmusicScraper:jvmMainClasses UP-TO-DATE
+> Task :kotlinYtmusicScraper:jvmJar UP-TO-DATE
+> Task :lastfm-empty:kmpPartiallyResolvedDependenciesChecker
+> Task :lastfm-empty:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lastfm-empty:compileKotlinJvm UP-TO-DATE
+> Task :lastfm-empty:compileJvmMainJava NO-SOURCE
+> Task :lastfm-empty:jvmProcessResources NO-SOURCE
+> Task :lastfm-empty:processJvmMainResources SKIPPED
+> Task :lastfm-empty:jvmMainClasses UP-TO-DATE
+> Task :lastfm-empty:jvmJar UP-TO-DATE
+> Task :listenTogether:kmpPartiallyResolvedDependenciesChecker
+> Task :listenTogether:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :listenTogether:compileKotlinJvm UP-TO-DATE
+> Task :listenTogether:compileJvmMainJava NO-SOURCE
+> Task :listenTogether:jvmProcessResources NO-SOURCE
+> Task :listenTogether:processJvmMainResources SKIPPED
+> Task :listenTogether:jvmMainClasses UP-TO-DATE
+> Task :listenTogether:jvmJar UP-TO-DATE
+> Task :loginSync:kmpPartiallyResolvedDependenciesChecker
+> Task :loginSync:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :loginSync:compileKotlinJvm UP-TO-DATE
+> Task :loginSync:compileJvmMainJava NO-SOURCE
+> Task :loginSync:jvmProcessResources NO-SOURCE
+> Task :loginSync:processJvmMainResources SKIPPED
+> Task :loginSync:jvmMainClasses UP-TO-DATE
+> Task :loginSync:jvmJar UP-TO-DATE
+> Task :lyricsService:kmpPartiallyResolvedDependenciesChecker
+> Task :lyricsService:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lyricsService:compileKotlinJvm UP-TO-DATE
+> Task :lyricsService:compileJvmMainJava NO-SOURCE
+> Task :lyricsService:jvmProcessResources NO-SOURCE
+> Task :lyricsService:processJvmMainResources SKIPPED
+> Task :lyricsService:jvmMainClasses UP-TO-DATE
+> Task :lyricsService:jvmJar UP-TO-DATE
+> Task :media-jvm:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :media-jvm:compileKotlin UP-TO-DATE
+> Task :media-jvm:compileJava NO-SOURCE
+> Task :media-jvm:processResources NO-SOURCE
+> Task :media-jvm:classes UP-TO-DATE
+> Task :media-jvm:jar UP-TO-DATE
+> Task :spotify:kmpPartiallyResolvedDependenciesChecker
+> Task :spotify:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spotify:compileKotlinJvm UP-TO-DATE
+> Task :spotify:compileJvmMainJava NO-SOURCE
+> Task :spotify:jvmProcessResources NO-SOURCE
+> Task :spotify:processJvmMainResources SKIPPED
+> Task :spotify:jvmMainClasses UP-TO-DATE
+> Task :spotify:jvmJar UP-TO-DATE
+> Task :data:kspKotlinJvm UP-TO-DATE
+> Task :data:compileKotlinJvm UP-TO-DATE
+> Task :common:compileAndroidMain UP-TO-DATE
+> Task :common:androidPreBuild UP-TO-DATE
+> Task :common:preAndroidMainBuild UP-TO-DATE
+> Task :common:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :domain:kspAndroidMain SKIPPED
+> Task :domain:compileAndroidMain UP-TO-DATE
+> Task :domain:androidPreBuild UP-TO-DATE
+> Task :domain:preAndroidMainBuild UP-TO-DATE
+> Task :domain:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :aiService:androidPreBuild UP-TO-DATE
+> Task :aiService:preAndroidMainBuild UP-TO-DATE
+> Task :ktorExt:compileAndroidMain UP-TO-DATE
+> Task :ktorExt:androidPreBuild UP-TO-DATE
+> Task :ktorExt:preAndroidMainBuild UP-TO-DATE
+> Task :ktorExt:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :autoEqService:compileAndroidMain UP-TO-DATE
+> Task :autoEqService:androidPreBuild UP-TO-DATE
+> Task :autoEqService:preAndroidMainBuild UP-TO-DATE
+> Task :autoEqService:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :discord:compileAndroidMain UP-TO-DATE
+> Task :discord:androidPreBuild UP-TO-DATE
+> Task :discord:preAndroidMainBuild UP-TO-DATE
+> Task :discord:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :kizzy:compileAndroidMain UP-TO-DATE
+> Task :kizzy:androidPreBuild UP-TO-DATE
+> Task :kizzy:preAndroidMainBuild UP-TO-DATE
+> Task :kizzy:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :kotlinYtmusicScraper:compileAndroidMain UP-TO-DATE
+> Task :kotlinYtmusicScraper:androidPreBuild UP-TO-DATE
+> Task :kotlinYtmusicScraper:preAndroidMainBuild UP-TO-DATE
+> Task :kotlinYtmusicScraper:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :lastfm-empty:compileAndroidMain UP-TO-DATE
+> Task :lastfm-empty:androidPreBuild UP-TO-DATE
+> Task :lastfm-empty:preAndroidMainBuild UP-TO-DATE
+> Task :lastfm-empty:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :listenTogether:compileAndroidMain UP-TO-DATE
+> Task :listenTogether:androidPreBuild UP-TO-DATE
+> Task :listenTogether:preAndroidMainBuild UP-TO-DATE
+> Task :listenTogether:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :loginSync:compileAndroidMain UP-TO-DATE
+> Task :loginSync:androidPreBuild UP-TO-DATE
+> Task :loginSync:preAndroidMainBuild UP-TO-DATE
+> Task :loginSync:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :lyricsService:compileAndroidMain UP-TO-DATE
+> Task :lyricsService:androidPreBuild UP-TO-DATE
+> Task :lyricsService:preAndroidMainBuild UP-TO-DATE
+> Task :lyricsService:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :cast-empty:preBuild UP-TO-DATE
+> Task :cast-empty:preReleaseBuild UP-TO-DATE
+> Task :cast-empty:generateReleaseResValues UP-TO-DATE
+> Task :cast-empty:generateReleaseResources UP-TO-DATE
+> Task :cast-empty:packageReleaseResources UP-TO-DATE
+> Task :cast-empty:processReleaseNavigationResources UP-TO-DATE
+> Task :cast-empty:parseReleaseLocalResources UP-TO-DATE
+> Task :cast-empty:generateReleaseRFile UP-TO-DATE
+> Task :aiService:compileAndroidMain
+> Task :cast-empty:compileReleaseKotlin UP-TO-DATE
+> Task :aiService:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :cast-empty:javaPreCompileRelease UP-TO-DATE
+> Task :cast-empty:compileReleaseJavaWithJavac NO-SOURCE
+> Task :cast-empty:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :media3:preBuild UP-TO-DATE
+> Task :media3:preReleaseBuild UP-TO-DATE
+> Task :media3:generateReleaseResValues UP-TO-DATE
+> Task :media3:generateReleaseResources UP-TO-DATE
+> Task :media3:packageReleaseResources UP-TO-DATE
+> Task :media3:processReleaseNavigationResources UP-TO-DATE
+> Task :media3:parseReleaseLocalResources UP-TO-DATE
+> Task :media3:generateReleaseRFile UP-TO-DATE
+> Task :media3:compileReleaseKotlin UP-TO-DATE
+> Task :media3:javaPreCompileRelease UP-TO-DATE
+> Task :media3:compileReleaseJavaWithJavac NO-SOURCE
+> Task :media3:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :spotify:compileAndroidMain UP-TO-DATE
+> Task :spotify:androidPreBuild UP-TO-DATE
+> Task :spotify:preAndroidMainBuild UP-TO-DATE
+> Task :spotify:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :data:compileJvmMainJava NO-SOURCE
+> Task :data:jvmProcessResources NO-SOURCE
+> Task :data:processJvmMainResources SKIPPED
+> Task :data:jvmMainClasses UP-TO-DATE
+> Task :data:jvmJar UP-TO-DATE
+> Task :media-jvm-ui:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :media-jvm-ui:compileKotlin UP-TO-DATE
+> Task :media-jvm-ui:compileJava NO-SOURCE
+> Task :media-jvm-ui:processResources NO-SOURCE
+> Task :media-jvm-ui:classes UP-TO-DATE
+> Task :media-jvm-ui:jar UP-TO-DATE
+
+> Task :composeApp:checkJvmTestComposeLibrariesCompatibility
+w: Skiko dependencies' versions are incompatible.
+    io.coil-kt.coil3:coil-core-jvm:3.6.3
+    \--- org.jetbrains.skiko:skiko:0.150.1 -> 0.156.1
+
+This may lead to compilation errors or unexpected behavior at runtime.
+Such version mismatch might be caused by dependency constraints in one of the included libraries.
+You can inspect resulted dependencies tree via `./gradlew :composeApp:dependencies  --configuration jvmTestRuntimeClasspath`.
+See more details in Gradle documentation: https://docs.gradle.org/current/userguide/viewing_debugging_dependencies.html#sec:listing-dependencies
+If the mismatch is expected, you can exclude a library from this check:
+    compose { dependencyCompatibility { exclude("<group>") } }
+
+Note: Skiko is considered implementation detail in Compose Multiplatform and might be incompatible across versions.
+Please align Skiko dependencies to the same version. If possible, avoid direct Skiko references and use Compose APIs instead.
+
+
+> Task :composeApp:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :composeApp:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :composeApp:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :composeApp:generateResourceAccessorsForCommonTest NO-SOURCE
+> Task :composeApp:convertXmlValueResourcesForJvmTest NO-SOURCE
+> Task :composeApp:copyNonXmlValueResourcesForJvmTest NO-SOURCE
+> Task :composeApp:prepareComposeResourcesTaskForJvmTest NO-SOURCE
+> Task :composeApp:generateResourceAccessorsForJvmTest NO-SOURCE
+> Task :composeApp:assembleJvmMainResources UP-TO-DATE
+> Task :composeApp:sqliteIntelMacNative UP-TO-DATE
+> Task :composeApp:jvmProcessResources UP-TO-DATE
+> Task :composeApp:processJvmMainResources SKIPPED
+> Task :composeApp:assembleJvmTestResources UP-TO-DATE
+> Task :composeApp:jvmTestProcessResources UP-TO-DATE
+> Task :composeApp:processJvmTestResources SKIPPED
+> Task :aiService:compileTestKotlinJvm UP-TO-DATE
+> Task :aiService:compileJvmTestJava NO-SOURCE
+> Task :aiService:jvmTestProcessResources NO-SOURCE
+> Task :aiService:processJvmTestResources SKIPPED
+> Task :aiService:jvmTestClasses UP-TO-DATE
+> Task :aiService:jvmTest
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
+> Task :androidApp:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :androidApp:dataBindingMergeDependencyArtifactsDebug UP-TO-DATE
+> Task :aiService:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :androidApp:generateDebugResValues UP-TO-DATE
+> Task :androidApp:generateDebugResources UP-TO-DATE
+> Task :autoEqService:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :cast-empty:preDebugBuild UP-TO-DATE
+> Task :cast-empty:generateDebugResValues UP-TO-DATE
+> Task :cast-empty:generateDebugResources UP-TO-DATE
+> Task :cast-empty:packageDebugResources UP-TO-DATE
+> Task :common:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :composeApp:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :composeApp:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :composeApp:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :composeApp:copyAndroidMainComposeResourcesToAndroidAssets UP-TO-DATE
+> Task :composeApp:androidPreBuild UP-TO-DATE
+> Task :composeApp:preAndroidMainBuild UP-TO-DATE
+> Task :composeApp:prepareLibraryDefinitionsAndroidMain UP-TO-DATE
+> Task :composeApp:packageAndroidMainResources UP-TO-DATE
+> Task :crashlytics-empty:preBuild UP-TO-DATE
+> Task :crashlytics-empty:preDebugBuild UP-TO-DATE
+> Task :crashlytics-empty:generateDebugResValues UP-TO-DATE
+> Task :crashlytics-empty:generateDebugResources UP-TO-DATE
+> Task :crashlytics-empty:packageDebugResources UP-TO-DATE
+> Task :data:androidPreBuild UP-TO-DATE
+> Task :data:preAndroidMainBuild UP-TO-DATE
+> Task :data:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :discord:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :domain:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :kizzy:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :kotlinYtmusicScraper:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :ktorExt:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :lastfm-empty:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :listenTogether:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :loginSync:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :lyricsService:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :media3:preDebugBuild UP-TO-DATE
+> Task :media3:generateDebugResValues UP-TO-DATE
+> Task :media3:generateDebugResources UP-TO-DATE
+> Task :media3:packageDebugResources UP-TO-DATE
+> Task :media3-ui:preBuild UP-TO-DATE
+> Task :media3-ui:preDebugBuild UP-TO-DATE
+> Task :media3-ui:generateDebugResValues UP-TO-DATE
+> Task :media3-ui:generateDebugResources UP-TO-DATE
+> Task :media3-ui:packageDebugResources UP-TO-DATE
+> Task :spotify:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :androidApp:mergeDebugResources UP-TO-DATE
+> Task :androidApp:packageDebugResources UP-TO-DATE
+> Task :cast-empty:processDebugNavigationResources UP-TO-DATE
+> Task :composeApp:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :crashlytics-empty:processDebugNavigationResources UP-TO-DATE
+> Task :media3:processDebugNavigationResources UP-TO-DATE
+> Task :media3-ui:processDebugNavigationResources UP-TO-DATE
+> Task :androidApp:processDebugNavigationResources UP-TO-DATE
+> Task :androidApp:parseDebugLocalResources UP-TO-DATE
+> Task :cast-empty:parseDebugLocalResources UP-TO-DATE
+> Task :cast-empty:generateDebugRFile UP-TO-DATE
+> Task :composeApp:parseAndroidMainLocalResources UP-TO-DATE
+> Task :composeApp:generateAndroidMainRFile UP-TO-DATE
+> Task :crashlytics-empty:parseDebugLocalResources UP-TO-DATE
+> Task :crashlytics-empty:generateDebugRFile UP-TO-DATE
+> Task :media3:parseDebugLocalResources UP-TO-DATE
+> Task :media3:generateDebugRFile UP-TO-DATE
+> Task :media3-ui:parseDebugLocalResources UP-TO-DATE
+> Task :media3-ui:generateDebugRFile UP-TO-DATE
+> Task :androidApp:dataBindingGenBaseClassesDebug UP-TO-DATE
+> Task :androidApp:generateDebugBuildConfig
+> Task :androidApp:generateDebugRFile UP-TO-DATE
+> Task :composeApp:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :composeApp:generateActualResourceCollectorsForAndroidMain UP-TO-DATE
+> Task :media3-ui:preReleaseBuild UP-TO-DATE
+> Task :media3-ui:generateReleaseResValues UP-TO-DATE
+> Task :media3-ui:generateReleaseResources UP-TO-DATE
+> Task :media3-ui:packageReleaseResources UP-TO-DATE
+> Task :media3-ui:processReleaseNavigationResources UP-TO-DATE
+> Task :media3-ui:parseReleaseLocalResources UP-TO-DATE
+> Task :media3-ui:generateReleaseRFile UP-TO-DATE
+> Task :media3-ui:compileReleaseKotlin UP-TO-DATE
+> Task :media3-ui:javaPreCompileRelease UP-TO-DATE
+> Task :media3-ui:compileReleaseJavaWithJavac NO-SOURCE
+> Task :media3-ui:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :composeApp:javaPreCompileAndroidMain UP-TO-DATE
+> Task :crashlytics-empty:compileDebugKotlin UP-TO-DATE
+> Task :crashlytics-empty:javaPreCompileDebug UP-TO-DATE
+> Task :crashlytics-empty:compileDebugJavaWithJavac NO-SOURCE
+> Task :crashlytics-empty:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :cast-empty:compileDebugKotlin UP-TO-DATE
+> Task :cast-empty:javaPreCompileDebug UP-TO-DATE
+> Task :cast-empty:compileDebugJavaWithJavac NO-SOURCE
+> Task :cast-empty:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :media3:compileDebugKotlin UP-TO-DATE
+> Task :media3:javaPreCompileDebug UP-TO-DATE
+> Task :media3:compileDebugJavaWithJavac NO-SOURCE
+> Task :media3:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :media3-ui:compileDebugKotlin UP-TO-DATE
+> Task :media3-ui:javaPreCompileDebug UP-TO-DATE
+> Task :media3-ui:compileDebugJavaWithJavac NO-SOURCE
+> Task :media3-ui:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :androidApp:javaPreCompileDebug UP-TO-DATE
+> Task :androidApp:generateDebugAssets UP-TO-DATE
+> Task :cast-empty:generateDebugAssets UP-TO-DATE
+> Task :cast-empty:mergeDebugAssets UP-TO-DATE
+> Task :composeApp:generateAndroidMainAssets UP-TO-DATE
+> Task :composeApp:mergeAndroidMainAssets UP-TO-DATE
+> Task :crashlytics-empty:generateDebugAssets UP-TO-DATE
+> Task :crashlytics-empty:mergeDebugAssets UP-TO-DATE
+> Task :media3:generateDebugAssets UP-TO-DATE
+> Task :media3:mergeDebugAssets UP-TO-DATE
+> Task :media3-ui:generateDebugAssets UP-TO-DATE
+> Task :media3-ui:mergeDebugAssets UP-TO-DATE
+> Task :androidApp:mergeDebugAssets UP-TO-DATE
+> Task :androidApp:compressDebugAssets UP-TO-DATE
+> Task :androidApp:generateDebugGlobalSynthetics UP-TO-DATE
+> Task :androidApp:l8DexDesugarLibDebug UP-TO-DATE
+> Task :aiService:compressAndroidMainJavaRes UP-TO-DATE
+> Task :autoEqService:compressAndroidMainJavaRes UP-TO-DATE
+> Task :cast-empty:compressDebugJavaRes UP-TO-DATE
+> Task :common:compressAndroidMainJavaRes UP-TO-DATE
+> Task :crashlytics-empty:compressDebugJavaRes UP-TO-DATE
+> Task :discord:compressAndroidMainJavaRes UP-TO-DATE
+> Task :domain:compressAndroidMainJavaRes UP-TO-DATE
+> Task :kizzy:compressAndroidMainJavaRes UP-TO-DATE
+> Task :kotlinYtmusicScraper:compressAndroidMainJavaRes UP-TO-DATE
+> Task :ktorExt:compressAndroidMainJavaRes UP-TO-DATE
+> Task :lastfm-empty:compressAndroidMainJavaRes UP-TO-DATE
+> Task :listenTogether:compressAndroidMainJavaRes UP-TO-DATE
+> Task :loginSync:compressAndroidMainJavaRes UP-TO-DATE
+> Task :lyricsService:compressAndroidMainJavaRes UP-TO-DATE
+> Task :media3:compressDebugJavaRes UP-TO-DATE
+> Task :media3-ui:compressDebugJavaRes UP-TO-DATE
+> Task :spotify:compressAndroidMainJavaRes UP-TO-DATE
+> Task :androidApp:checkDebugDuplicateClasses UP-TO-DATE
+> Task :androidApp:desugarDebugFileDependencies UP-TO-DATE
+> Task :androidApp:mergeExtDexDebug UP-TO-DATE
+> Task :crashlytics-empty:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :media3:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :media3-ui:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :cast-empty:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :discord:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :aiService:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :lyricsService:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :kotlinYtmusicScraper:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :kizzy:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :domain:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :lastfm-empty:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :loginSync:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :autoEqService:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :spotify:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :listenTogether:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :common:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :ktorExt:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :aiService:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :autoEqService:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :cast-empty:writeDebugAarMetadata UP-TO-DATE
+> Task :common:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :composeApp:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :crashlytics-empty:writeDebugAarMetadata UP-TO-DATE
+> Task :data:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :discord:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :domain:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :kizzy:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :kotlinYtmusicScraper:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :ktorExt:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :lastfm-empty:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :listenTogether:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :loginSync:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :lyricsService:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :media3:writeDebugAarMetadata UP-TO-DATE
+> Task :media3-ui:writeDebugAarMetadata UP-TO-DATE
+> Task :spotify:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :androidApp:checkDebugAarMetadata UP-TO-DATE
+> Task :androidApp:mapDebugSourceSetPaths UP-TO-DATE
+> Task :androidApp:compileDebugNavigationResources UP-TO-DATE
+
+> Task :data:kspAndroidMain
+w: [ksp] C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/core/data/src/commonMain/kotlin/DatabaseDao.kt:401: The DAO function return type (kotlin.collections.List<kotlin.String?>) with the nullable type argument is meaningless because for now Room will never put a null value in a result.
+w: [ksp] C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/core/data/src/commonMain/kotlin/DatabaseDao.kt:407: The DAO function return type (kotlin.collections.List<kotlin.String?>) with the nullable type argument is meaningless because for now Room will never put a null value in a result.
+w: [ksp] C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/core/data/src/commonMain/kotlin/DatabaseDao.kt:413: The DAO function return type (kotlin.collections.List<kotlin.String?>) with the nullable type argument is meaningless because for now Room will never put a null value in a result.
+
+> Task :androidApp:createDebugCompatibleScreenManifests
+> Task :aiService:processAndroidMainManifest UP-TO-DATE
+> Task :androidApp:extractDeepLinksDebug UP-TO-DATE
+> Task :autoEqService:processAndroidMainManifest UP-TO-DATE
+> Task :cast-empty:extractDeepLinksDebug UP-TO-DATE
+> Task :cast-empty:processDebugManifest UP-TO-DATE
+> Task :common:processAndroidMainManifest UP-TO-DATE
+> Task :composeApp:processAndroidMainManifest UP-TO-DATE
+> Task :crashlytics-empty:extractDeepLinksDebug UP-TO-DATE
+> Task :crashlytics-empty:processDebugManifest UP-TO-DATE
+> Task :data:processAndroidMainManifest UP-TO-DATE
+> Task :discord:processAndroidMainManifest UP-TO-DATE
+> Task :domain:processAndroidMainManifest UP-TO-DATE
+> Task :kizzy:processAndroidMainManifest UP-TO-DATE
+> Task :kotlinYtmusicScraper:processAndroidMainManifest UP-TO-DATE
+> Task :ktorExt:processAndroidMainManifest UP-TO-DATE
+> Task :lastfm-empty:processAndroidMainManifest UP-TO-DATE
+> Task :listenTogether:processAndroidMainManifest UP-TO-DATE
+> Task :loginSync:processAndroidMainManifest UP-TO-DATE
+> Task :lyricsService:processAndroidMainManifest UP-TO-DATE
+> Task :media3:extractDeepLinksDebug UP-TO-DATE
+> Task :media3:processDebugManifest UP-TO-DATE
+> Task :media3-ui:extractDeepLinksDebug UP-TO-DATE
+> Task :media3-ui:processDebugManifest UP-TO-DATE
+> Task :spotify:processAndroidMainManifest UP-TO-DATE
+> Task :composeApp:compileKotlinJvm
+> Task :androidApp:processDebugMainManifest
+> Task :androidApp:processDebugManifest
+> Task :cast-empty:mapDebugSourceSetPaths UP-TO-DATE
+> Task :cast-empty:compileDebugLibraryResources UP-TO-DATE
+> Task :composeApp:mapAndroidMainSourceSetPaths UP-TO-DATE
+> Task :composeApp:compileAndroidMainLibraryResources UP-TO-DATE
+> Task :crashlytics-empty:mapDebugSourceSetPaths UP-TO-DATE
+> Task :crashlytics-empty:compileDebugLibraryResources UP-TO-DATE
+> Task :media3:mapDebugSourceSetPaths UP-TO-DATE
+> Task :media3:compileDebugLibraryResources UP-TO-DATE
+> Task :media3-ui:mapDebugSourceSetPaths UP-TO-DATE
+> Task :media3-ui:compileDebugLibraryResources UP-TO-DATE
+> Task :aiService:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :aiService:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :aiService:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :androidApp:mergeDebugJniLibFolders UP-TO-DATE
+> Task :autoEqService:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :autoEqService:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :autoEqService:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :cast-empty:mergeDebugJniLibFolders UP-TO-DATE
+> Task :cast-empty:mergeDebugNativeLibs NO-SOURCE
+> Task :cast-empty:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :common:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :common:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :common:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :composeApp:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :composeApp:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :composeApp:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :crashlytics-empty:mergeDebugJniLibFolders UP-TO-DATE
+> Task :crashlytics-empty:mergeDebugNativeLibs NO-SOURCE
+> Task :crashlytics-empty:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :data:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :data:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :data:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :discord:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :discord:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :discord:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :domain:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :domain:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :domain:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :kizzy:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :kizzy:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :kizzy:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :kotlinYtmusicScraper:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :kotlinYtmusicScraper:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :kotlinYtmusicScraper:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :ktorExt:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :ktorExt:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :ktorExt:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :lastfm-empty:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :lastfm-empty:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :lastfm-empty:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :listenTogether:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :listenTogether:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :listenTogether:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :loginSync:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :loginSync:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :loginSync:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :lyricsService:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :lyricsService:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :lyricsService:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :media3:mergeDebugJniLibFolders UP-TO-DATE
+> Task :media3:mergeDebugNativeLibs NO-SOURCE
+> Task :media3:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :media3-ui:mergeDebugJniLibFolders UP-TO-DATE
+> Task :media3-ui:mergeDebugNativeLibs NO-SOURCE
+> Task :media3-ui:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :spotify:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :spotify:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :spotify:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :androidApp:mergeDebugNativeLibs UP-TO-DATE
+> Task :androidApp:stripDebugDebugSymbols UP-TO-DATE
+> Task :androidApp:validateSigningDebug UP-TO-DATE
+> Task :androidApp:writeDebugAppMetadata UP-TO-DATE
+> Task :androidApp:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :androidApp:processDebugManifestForPackage
+> Task :data:copyRoomSchemas NO-SOURCE
+> Task :data:compileAndroidMain UP-TO-DATE
+> Task :data:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :data:compressAndroidMainJavaRes UP-TO-DATE
+> Task :data:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :androidApp:processDebugResources
+> Task :composeApp:compileAndroidMain
+
+> Task :composeApp:compileKotlinJvm
+w: The argument '-Xcontext-parameters' is redundant for the current language version 2.4.
+w: The argument '-Xmulti-dollar-interpolation' is redundant for the current language version 2.4.
+w: The argument '-Xwhen-guards' is redundant for the current language version 2.4.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt:163:22 'fun currentWindowAdaptiveInfo(supportLargeAndXLargeWidth: Boolean = ...): WindowAdaptiveInfo' is deprecated. Please use V2 version of this function to support L and XL width size classes.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/AddLyricsSheet.kt:95:26 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/CommentsBottomSheet.kt:137:26 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/CommentsBottomSheet.kt:634:13 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/CreateSheet.kt:193:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/CreateSheet.kt:298:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DesktopSidebar.kt:581:13 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LibraryItem.kt:108:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LyricsView.kt:1392:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:350:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:999:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:1418:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:2345:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:2486:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:2780:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:2825:21 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3032:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3114:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3126:13 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3287:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3333:13 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3470:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3554:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3616:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt:173:61 'val current: Locale' is deprecated. This method of accessing locale isn't backed by snapshot state, meaning
+                that updates to the locale won't notify any readers of this API. To correctly
+                read and observe the current locale for situations where it may change, you
+                should read from the composition local LocalLocale.
+                If you are in a composable function, call LocalLocale.current instead.
+                If you are not in a composable function, pass through the locale down to this usage
+                from an observable source, and ensure that the usage is invalidated correctly if
+                the locale changes.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ShareImageSheet.kt:78:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/lyrics/ShareLyricsSheet.kt:104:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/selection/SelectedSongsBottomSheet.kt:78:26 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/taste/TasteCard.kt:282:88 'val current: Locale' is deprecated. This method of accessing locale isn't backed by snapshot state, meaning
+                that updates to the locale won't notify any readers of this API. To correctly
+                read and observe the current locale for situations where it may change, you
+                should read from the composition local LocalLocale.
+                If you are in a composable function, call LocalLocale.current instead.
+                If you are not in a composable function, pass through the locale down to this usage
+                from an observable source, and ensure that the usage is invalidated correctly if
+                the locale changes.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/MiniPlayer.kt:470:78 Redundant call of conversion method.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/MiniPlayer.kt:813:66 Redundant call of conversion method.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/AudioEffectsSection.kt:489:13 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/EqualizerSection.kt:217:13 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt:318:27 'val current: Locale' is deprecated. This method of accessing locale isn't backed by snapshot state, meaning
+                that updates to the locale won't notify any readers of this API. To correctly
+                read and observe the current locale for situations where it may change, you
+                should read from the composition local LocalLocale.
+                If you are in a composable function, call LocalLocale.current instead.
+                If you are not in a composable function, pass through the locale down to this usage
+                from an observable source, and ensure that the usage is invalidated correctly if
+                the locale changes.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/ListenTogetherScreen.kt:188:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/ListenTogetherScreen.kt:1265:9 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/ListenTogetherScreen.kt:1296:5 'fun BasicTextField(value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText, initialSelection) in composition or TextFieldState(initialText, initialSelection) in a state holder; read text and selection from state.text and state.selection, and update them programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/ListenTogetherSettingsScreen.kt:193:21 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt:2595:57 'val md_theme_dark_primary: Color' is deprecated. Legacy storage bar color only — use MaterialTheme.colorScheme.primary in new code.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt:2676:45 'val md_theme_dark_primary: Color' is deprecated. Legacy storage bar color only — use MaterialTheme.colorScheme.primary in new code.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt:3588:13 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsFormat.kt:96:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsFormat.kt:123:9 'when' is exhaustive so 'else' is redundant here.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsFormat.kt:147:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/wrapped/WrappedFormat.kt:29:87 'val current: Locale' is deprecated. This method of accessing locale isn't backed by snapshot state, meaning
+                that updates to the locale won't notify any readers of this API. To correctly
+                read and observe the current locale for situations where it may change, you
+                should read from the composition local LocalLocale.
+                If you are in a composable function, call LocalLocale.current instead.
+                If you are not in a composable function, pass through the locale down to this usage
+                from an observable source, and ensure that the usage is invalidated correctly if
+                the locale changes.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/wrapped/cards/WrappedClockCard.kt:251:25 'val current: Locale' is deprecated. This method of accessing locale isn't backed by snapshot state, meaning
+                that updates to the locale won't notify any readers of this API. To correctly
+                read and observe the current locale for situations where it may change, you
+                should read from the composition local LocalLocale.
+                If you are in a composable function, call LocalLocale.current instead.
+                If you are not in a composable function, pass through the locale down to this usage
+                from an observable source, and ensure that the usage is invalidated correctly if
+                the locale changes.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LibraryDynamicPlaylistScreen.kt:604:17 'when' is exhaustive so 'else' is redundant here.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LibraryDynamicPlaylistScreen.kt:781:13 'fun SearchBar(inputField: ComposableFunction0<Unit>, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., shape: Shape = ..., colors: SearchBarColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ..., windowInsets: WindowInsets = ..., content: ComposableFunction1<ColumnScope, Unit>): Unit' is deprecated. Use SearchBar with SearchBarState, and ExpandedFullScreenSearchBar or ExpandedDockedSearchBar to display results.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LibraryDynamicPlaylistScreen.kt:789:43 'fun InputField(query: String, onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., placeholder: ComposableFunction0<Unit>? = ..., leadingIcon: ComposableFunction0<Unit>? = ..., trailingIcon: ComposableFunction0<Unit>? = ..., colors: TextFieldColors = ..., interactionSource: MutableInteractionSource? = ...): Unit' is deprecated. Use SearchBarDefaults.InputField with TextFieldState and SearchBarState.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LibraryScreen.kt:310:33 'fun ListItem(headlineContent: ComposableFunction0<Unit>, modifier: Modifier = ..., overlineContent: ComposableFunction0<Unit>? = ..., supportingContent: ComposableFunction0<Unit>? = ..., leadingContent: ComposableFunction0<Unit>? = ..., trailingContent: ComposableFunction0<Unit>? = ..., colors: ListItemColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ...): Unit' is deprecated. Use the overload where `headlineContent` is now a trailing `content` lambda.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LibraryScreen.kt:321:33 'fun ListItem(headlineContent: ComposableFunction0<Unit>, modifier: Modifier = ..., overlineContent: ComposableFunction0<Unit>? = ..., supportingContent: ComposableFunction0<Unit>? = ..., leadingContent: ComposableFunction0<Unit>? = ..., trailingContent: ComposableFunction0<Unit>? = ..., colors: ListItemColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ...): Unit' is deprecated. Use the overload where `headlineContent` is now a trailing `content` lambda.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LocalPlaylistScreen.kt:1646:21 'fun SearchBar(inputField: ComposableFunction0<Unit>, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., shape: Shape = ..., colors: SearchBarColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ..., windowInsets: WindowInsets = ..., content: ComposableFunction1<ColumnScope, Unit>): Unit' is deprecated. Use SearchBar with SearchBarState, and ExpandedFullScreenSearchBar or ExpandedDockedSearchBar to display results.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LocalPlaylistScreen.kt:1658:51 'fun InputField(query: String, onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., placeholder: ComposableFunction0<Unit>? = ..., leadingIcon: ComposableFunction0<Unit>? = ..., trailingIcon: ComposableFunction0<Unit>? = ..., colors: TextFieldColors = ..., interactionSource: MutableInteractionSource? = ...): Unit' is deprecated. Use SearchBarDefaults.InputField with TextFieldState and SearchBarState.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/ArtistScreen.kt:961:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Singles'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/ArtistScreen.kt:1032:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Albums'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/ArtistScreen.kt:1103:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ArtistBrowse.Videos'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/ArtistScreen.kt:1243:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Related'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt:1195:29 'fun SearchBar(inputField: ComposableFunction0<Unit>, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., shape: Shape = ..., colors: SearchBarColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ..., windowInsets: WindowInsets = ..., content: ComposableFunction1<ColumnScope, Unit>): Unit' is deprecated. Use SearchBar with SearchBarState, and ExpandedFullScreenSearchBar or ExpandedDockedSearchBar to display results.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt:1207:59 'fun InputField(query: String, onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., placeholder: ComposableFunction0<Unit>? = ..., leadingIcon: ComposableFunction0<Unit>? = ..., trailingIcon: ComposableFunction0<Unit>? = ..., colors: TextFieldColors = ..., interactionSource: MutableInteractionSource? = ...): Unit' is deprecated. Use SearchBarDefaults.InputField with TextFieldState and SearchBarState.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/SearchScreen.kt:1080:9 'fun SearchBar(inputField: ComposableFunction0<Unit>, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., shape: Shape = ..., colors: SearchBarColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ..., windowInsets: WindowInsets = ..., content: ComposableFunction1<ColumnScope, Unit>): Unit' is deprecated. Use SearchBar with SearchBarState, and ExpandedFullScreenSearchBar or ExpandedDockedSearchBar to display results.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/SearchScreen.kt:1082:35 'fun InputField(query: String, onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., placeholder: ComposableFunction0<Unit>? = ..., leadingIcon: ComposableFunction0<Unit>? = ..., trailingIcon: ComposableFunction0<Unit>? = ..., colors: TextFieldColors = ..., interactionSource: MutableInteractionSource? = ...): Unit' is deprecated. Use SearchBarDefaults.InputField with TextFieldState and SearchBarState.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/NowPlayingScreen.kt:138:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentAppleMusic.kt:701:49 Unnecessary safe call on a non-null receiver of type 'NowPlayingScreenData.LyricsData'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentAppleMusic.kt:1024:34 Condition is always 'true'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentM3Expressive.kt:486:41 Unnecessary safe call on a non-null receiver of type 'Lyrics'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentM3Expressive.kt:552:33 There is more than one label with such a name in this scope.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentM3Expressive.kt:597:45 There is more than one label with such a name in this scope.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentM3Expressive.kt:633:61 Unnecessary safe call on a non-null receiver of type 'NowPlayingScreenData.LyricsData'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSoundCloud.kt:816:17 Unnecessary safe call on a non-null receiver of type 'Int'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSpotify.kt:991:45 Unnecessary safe call on a non-null receiver of type 'Lyrics'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSpotify.kt:1189:37 There is more than one label with such a name in this scope.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSpotify.kt:1235:49 There is more than one label with such a name in this scope.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSpotify.kt:1269:65 Unnecessary safe call on a non-null receiver of type 'NowPlayingScreenData.LyricsData'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentState.kt:42:34 Unnecessary safe call on a non-null receiver of type 'Pair<Lyrics, LyricsProvider>'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/applemusic/AppleMusicOutputSheet.kt:115:26 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/LibrarySyncViewModels.kt:64:24 'fun CoroutineScope.launch(context: NonCancellable, start: CoroutineStart = ..., block: suspend CoroutineScope.() -> Unit): Job' is deprecated. Passing a NonCancellable to `launch` breaks structured concurrency, leading to hard-to-diagnose errors. This pattern should be avoided. This overload will be deprecated with an error in the future.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/LocalPlaylistViewModel.kt:1046:43 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt:1663:40 Redundant call of conversion method.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/DesktopApp.kt:246:21 'var isSendDefaultPii: Boolean' is deprecated. Deprecated in Java.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/jvmMain/kotlin/com/maxrave/simpmusic/expect/ui/Cookies.jvm.kt:70:1 Annotation `@ParameterName(name = "token")` is missing on actual declaration.
+All annotations from the 'expect' declaration 'com.maxrave.simpmusic.expect.ui.DiscordWebView' must be present and have the same arguments on the 'actual' declaration 'com.maxrave.simpmusic.expect.ui.DiscordWebView', otherwise they might behave incorrectly.
+
+> Task :composeApp:compileJvmMainJava NO-SOURCE
+> Task :composeApp:jvmMainClasses
+> Task :composeApp:jvmJar
+
+> Task :composeApp:compileAndroidMain
+w: The argument '-Xcontext-parameters' is redundant for the current language version 2.4.
+w: The argument '-Xmulti-dollar-interpolation' is redundant for the current language version 2.4.
+w: The argument '-Xwhen-guards' is redundant for the current language version 2.4.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/ui/Cookies.android.kt:121:1 Annotation `@ParameterName(name = "token")` is missing on actual declaration.
+All annotations from the 'expect' declaration 'com.maxrave.simpmusic.expect.ui.DiscordWebView' must be present and have the same arguments on the 'actual' declaration 'com.maxrave.simpmusic.expect.ui.DiscordWebView', otherwise they might behave incorrectly.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/ui/DeviceVolumeController.android.kt:49:44 The corresponding parameter in the supertype 'DeviceVolumeController' is named 'fraction'. This may cause problems when calling this function with named arguments.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/ui/DisplayCorner.android.kt:19:42 Unnecessary safe call on a non-null receiver of type 'Display'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/ui/LibrarySync.android.kt:113:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/ui/LoginSync.android.kt:113:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/ui/SongRecognition.android.kt:114:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt:163:22 'fun currentWindowAdaptiveInfo(supportLargeAndXLargeWidth: Boolean = ...): WindowAdaptiveInfo' is deprecated. Please use V2 version of this function to support L and XL width size classes.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/AddLyricsSheet.kt:95:26 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/CommentsBottomSheet.kt:137:26 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/CommentsBottomSheet.kt:634:13 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/CreateSheet.kt:193:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/CreateSheet.kt:298:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/DesktopSidebar.kt:581:13 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LibraryItem.kt:108:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/LyricsView.kt:1392:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:350:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:999:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:1418:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:2345:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:2486:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:2780:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:2825:21 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3032:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3114:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3126:13 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3287:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3333:13 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3470:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3554:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ModalBottomSheet.kt:3616:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/SettingItem.kt:173:61 'val current: Locale' is deprecated. This method of accessing locale isn't backed by snapshot state, meaning
+                that updates to the locale won't notify any readers of this API. To correctly
+                read and observe the current locale for situations where it may change, you
+                should read from the composition local LocalLocale.
+                If you are in a composable function, call LocalLocale.current instead.
+                If you are not in a composable function, pass through the locale down to this usage
+                from an observable source, and ensure that the usage is invalidated correctly if
+                the locale changes.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/ShareImageSheet.kt:78:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/lyrics/ShareLyricsSheet.kt:104:22 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/selection/SelectedSongsBottomSheet.kt:78:26 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/taste/TasteCard.kt:282:88 'val current: Locale' is deprecated. This method of accessing locale isn't backed by snapshot state, meaning
+                that updates to the locale won't notify any readers of this API. To correctly
+                read and observe the current locale for situations where it may change, you
+                should read from the composition local LocalLocale.
+                If you are in a composable function, call LocalLocale.current instead.
+                If you are not in a composable function, pass through the locale down to this usage
+                from an observable source, and ensure that the usage is invalidated correctly if
+                the locale changes.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/MiniPlayer.kt:470:78 Redundant call of conversion method.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/MiniPlayer.kt:813:66 Redundant call of conversion method.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/AudioEffectsSection.kt:489:13 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/EqualizerSection.kt:217:13 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/HomeScreen.kt:318:27 'val current: Locale' is deprecated. This method of accessing locale isn't backed by snapshot state, meaning
+                that updates to the locale won't notify any readers of this API. To correctly
+                read and observe the current locale for situations where it may change, you
+                should read from the composition local LocalLocale.
+                If you are in a composable function, call LocalLocale.current instead.
+                If you are not in a composable function, pass through the locale down to this usage
+                from an observable source, and ensure that the usage is invalidated correctly if
+                the locale changes.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/ListenTogetherScreen.kt:188:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/ListenTogetherScreen.kt:1265:9 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/ListenTogetherScreen.kt:1296:5 'fun BasicTextField(value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText, initialSelection) in composition or TextFieldState(initialText, initialSelection) in a state holder; read text and selection from state.text and state.selection, and update them programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/ListenTogetherSettingsScreen.kt:193:21 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt:2595:57 'val md_theme_dark_primary: Color' is deprecated. Legacy storage bar color only — use MaterialTheme.colorScheme.primary in new code.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt:2676:45 'val md_theme_dark_primary: Color' is deprecated. Legacy storage bar color only — use MaterialTheme.colorScheme.primary in new code.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/SettingScreen.kt:3588:13 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsFormat.kt:96:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsFormat.kt:123:9 'when' is exhaustive so 'else' is redundant here.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/analytics/AnalyticsFormat.kt:147:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/wrapped/WrappedFormat.kt:29:87 'val current: Locale' is deprecated. This method of accessing locale isn't backed by snapshot state, meaning
+                that updates to the locale won't notify any readers of this API. To correctly
+                read and observe the current locale for situations where it may change, you
+                should read from the composition local LocalLocale.
+                If you are in a composable function, call LocalLocale.current instead.
+                If you are not in a composable function, pass through the locale down to this usage
+                from an observable source, and ensure that the usage is invalidated correctly if
+                the locale changes.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home/wrapped/cards/WrappedClockCard.kt:251:25 'val current: Locale' is deprecated. This method of accessing locale isn't backed by snapshot state, meaning
+                that updates to the locale won't notify any readers of this API. To correctly
+                read and observe the current locale for situations where it may change, you
+                should read from the composition local LocalLocale.
+                If you are in a composable function, call LocalLocale.current instead.
+                If you are not in a composable function, pass through the locale down to this usage
+                from an observable source, and ensure that the usage is invalidated correctly if
+                the locale changes.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LibraryDynamicPlaylistScreen.kt:604:17 'when' is exhaustive so 'else' is redundant here.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LibraryDynamicPlaylistScreen.kt:781:13 'fun SearchBar(inputField: ComposableFunction0<Unit>, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., shape: Shape = ..., colors: SearchBarColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ..., windowInsets: WindowInsets = ..., content: ComposableFunction1<ColumnScope, Unit>): Unit' is deprecated. Use SearchBar with SearchBarState, and ExpandedFullScreenSearchBar or ExpandedDockedSearchBar to display results.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LibraryDynamicPlaylistScreen.kt:789:43 'fun InputField(query: String, onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., placeholder: ComposableFunction0<Unit>? = ..., leadingIcon: ComposableFunction0<Unit>? = ..., trailingIcon: ComposableFunction0<Unit>? = ..., colors: TextFieldColors = ..., interactionSource: MutableInteractionSource? = ...): Unit' is deprecated. Use SearchBarDefaults.InputField with TextFieldState and SearchBarState.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LibraryScreen.kt:310:33 'fun ListItem(headlineContent: ComposableFunction0<Unit>, modifier: Modifier = ..., overlineContent: ComposableFunction0<Unit>? = ..., supportingContent: ComposableFunction0<Unit>? = ..., leadingContent: ComposableFunction0<Unit>? = ..., trailingContent: ComposableFunction0<Unit>? = ..., colors: ListItemColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ...): Unit' is deprecated. Use the overload where `headlineContent` is now a trailing `content` lambda.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LibraryScreen.kt:321:33 'fun ListItem(headlineContent: ComposableFunction0<Unit>, modifier: Modifier = ..., overlineContent: ComposableFunction0<Unit>? = ..., supportingContent: ComposableFunction0<Unit>? = ..., leadingContent: ComposableFunction0<Unit>? = ..., trailingContent: ComposableFunction0<Unit>? = ..., colors: ListItemColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ...): Unit' is deprecated. Use the overload where `headlineContent` is now a trailing `content` lambda.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LocalPlaylistScreen.kt:1646:21 'fun SearchBar(inputField: ComposableFunction0<Unit>, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., shape: Shape = ..., colors: SearchBarColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ..., windowInsets: WindowInsets = ..., content: ComposableFunction1<ColumnScope, Unit>): Unit' is deprecated. Use SearchBar with SearchBarState, and ExpandedFullScreenSearchBar or ExpandedDockedSearchBar to display results.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/library/LocalPlaylistScreen.kt:1658:51 'fun InputField(query: String, onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., placeholder: ComposableFunction0<Unit>? = ..., leadingIcon: ComposableFunction0<Unit>? = ..., trailingIcon: ComposableFunction0<Unit>? = ..., colors: TextFieldColors = ..., interactionSource: MutableInteractionSource? = ...): Unit' is deprecated. Use SearchBarDefaults.InputField with TextFieldState and SearchBarState.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/ArtistScreen.kt:961:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Singles'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/ArtistScreen.kt:1032:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Albums'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/ArtistScreen.kt:1103:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ArtistBrowse.Videos'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/ArtistScreen.kt:1243:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Related'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt:1195:29 'fun SearchBar(inputField: ComposableFunction0<Unit>, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., shape: Shape = ..., colors: SearchBarColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ..., windowInsets: WindowInsets = ..., content: ComposableFunction1<ColumnScope, Unit>): Unit' is deprecated. Use SearchBar with SearchBarState, and ExpandedFullScreenSearchBar or ExpandedDockedSearchBar to display results.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/PlaylistScreen.kt:1207:59 'fun InputField(query: String, onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., placeholder: ComposableFunction0<Unit>? = ..., leadingIcon: ComposableFunction0<Unit>? = ..., trailingIcon: ComposableFunction0<Unit>? = ..., colors: TextFieldColors = ..., interactionSource: MutableInteractionSource? = ...): Unit' is deprecated. Use SearchBarDefaults.InputField with TextFieldState and SearchBarState.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/SearchScreen.kt:1080:9 'fun SearchBar(inputField: ComposableFunction0<Unit>, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., shape: Shape = ..., colors: SearchBarColors = ..., tonalElevation: Dp = ..., shadowElevation: Dp = ..., windowInsets: WindowInsets = ..., content: ComposableFunction1<ColumnScope, Unit>): Unit' is deprecated. Use SearchBar with SearchBarState, and ExpandedFullScreenSearchBar or ExpandedDockedSearchBar to display results.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/other/SearchScreen.kt:1082:35 'fun InputField(query: String, onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., placeholder: ComposableFunction0<Unit>? = ..., leadingIcon: ComposableFunction0<Unit>? = ..., trailingIcon: ComposableFunction0<Unit>? = ..., colors: TextFieldColors = ..., interactionSource: MutableInteractionSource? = ...): Unit' is deprecated. Use SearchBarDefaults.InputField with TextFieldState and SearchBarState.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/NowPlayingScreen.kt:138:9 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentAppleMusic.kt:701:49 Unnecessary safe call on a non-null receiver of type 'NowPlayingScreenData.LyricsData'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentAppleMusic.kt:1024:34 Condition is always 'true'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentM3Expressive.kt:486:41 Unnecessary safe call on a non-null receiver of type 'Lyrics'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentM3Expressive.kt:552:33 There is more than one label with such a name in this scope.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentM3Expressive.kt:597:45 There is more than one label with such a name in this scope.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentM3Expressive.kt:633:61 Unnecessary safe call on a non-null receiver of type 'NowPlayingScreenData.LyricsData'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSoundCloud.kt:816:17 Unnecessary safe call on a non-null receiver of type 'Int'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSpotify.kt:991:45 Unnecessary safe call on a non-null receiver of type 'Lyrics'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSpotify.kt:1189:37 There is more than one label with such a name in this scope.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSpotify.kt:1235:49 There is more than one label with such a name in this scope.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentSpotify.kt:1269:65 Unnecessary safe call on a non-null receiver of type 'NowPlayingScreenData.LyricsData'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/NowPlayingContentState.kt:42:34 Unnecessary safe call on a non-null receiver of type 'Pair<Lyrics, LyricsProvider>'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/player/content/applemusic/AppleMusicOutputSheet.kt:115:26 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/LibrarySyncViewModels.kt:64:24 'fun CoroutineScope.launch(context: NonCancellable, start: CoroutineStart = ..., block: suspend CoroutineScope.() -> Unit): Job' is deprecated. Passing a NonCancellable to `launch` breaks structured concurrency, leading to hard-to-diagnose errors. This pattern should be avoided. This overload will be deprecated with an error in the future.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/LocalPlaylistViewModel.kt:1046:43 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt:1663:40 Redundant call of conversion method.
+
+> Task :composeApp:compileTestKotlinJvm
+w: The argument '-Xcontext-parameters' is redundant for the current language version 2.4.
+w: The argument '-Xmulti-dollar-interpolation' is redundant for the current language version 2.4.
+w: The argument '-Xwhen-guards' is redundant for the current language version 2.4.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/jvmTest/kotlin/com/maxrave/simpmusic/utils/NetworkFirstInterceptorTest.kt:303:9 'lateinit' is unnecessary: definitely initialized in constructors.
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/jvmTest/kotlin/com/maxrave/simpmusic/utils/NetworkFirstInterceptorTest.kt:312:18 This declaration needs opt-in. Its usage should be marked with '@coil3.annotation.ExperimentalCoilApi' or '@OptIn(coil3.annotation.ExperimentalCoilApi::class)'
+w: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/composeApp/src/jvmTest/kotlin/com/maxrave/simpmusic/utils/NetworkFirstInterceptorTest.kt:323:40 This declaration needs opt-in. Its usage should be marked with '@coil3.annotation.ExperimentalCoilApi' or '@OptIn(coil3.annotation.ExperimentalCoilApi::class)'
+
+> Task :composeApp:compileJvmTestJava NO-SOURCE
+> Task :composeApp:jvmTestClasses
+> Task :composeApp:jvmTest
+> Task :composeApp:compileAndroidMainJavaWithJavac NO-SOURCE
+> Task :composeApp:compressAndroidMainJavaRes UP-TO-DATE
+> Task :composeApp:bundleLibRuntimeToDirAndroidMain
+> Task :composeApp:bundleAndroidMainClassesToCompileJar
+> Task :androidApp:compileDebugKotlin
+> Task :androidApp:mergeLibDexDebug
+> Task :androidApp:compileDebugJavaWithJavac
+> Task :androidApp:compressDebugJavaRes
+> Task :androidApp:mergeDebugJavaResource
+> Task :androidApp:dexBuilderDebug
+> Task :androidApp:mergeProjectDexDebug
+> Task :androidApp:packageDebug
+> Task :androidApp:createDebugApkListingFileRedirect
+> Task :androidApp:assembleDebug
+
+[Incubating] Problems report is available at: file:///C:/Users/imgen/Documents/Codex/2026-12-08/referenced-chatgpt-conversation-this-is-an/work/source/ytmusic-ytmusic-v05-source/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 9m 39s
+360 actionable tasks: 43 executed, 317 up-to-date

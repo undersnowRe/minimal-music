@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="SimpIconsFitTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-08T17:35:39.914Z" hostname="LAPTOP-GVM1FU78" time="0.293">
+  <properties/>
+  <testcase name="aKeptGlyphIsLeftAsGenerated[jvm]" classname="com.maxrave.simpmusic.ui.icon.SimpIconsFitTest" time="0.085"/>
+  <testcase name="everyIconFileEndsWithBuildSimpIcon[jvm]" classname="com.maxrave.simpmusic.ui.icon.SimpIconsFitTest" time="0.052"/>
+  <testcase name="aGlyphInsideTheLiveAreaIsLeftAsGenerated[jvm]" classname="com.maxrave.simpmusic.ui.icon.SimpIconsFitTest" time="0.021"/>
+  <testcase name="everyIconSitsInsideTheLiveArea[jvm]" classname="com.maxrave.simpmusic.ui.icon.SimpIconsFitTest" time="0.134"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

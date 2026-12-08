@@ -56,6 +56,7 @@ kotlin {
                 // Add KMP dependencies here
                 implementation(projects.domain)
                 implementation(libs.ktor.client.core)
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:" + libs.versions.coroutines.android.get())
                 implementation(libs.gemini.kotlin)
             }
         }

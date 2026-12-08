@@ -1,0 +1,745 @@
+--- a/composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/ui/GoogleLyricsTranslation.android.kt
++++ b/composeApp/src/androidMain/kotlin/com/maxrave/simpmusic/expect/ui/GoogleLyricsTranslation.android.kt
+@@ -6,42 +6,80 @@
+ import com.google.mlkit.nl.translate.Translation
+ import com.google.mlkit.nl.translate.TranslatorOptions
+ import com.maxrave.domain.utils.toSyncedLyrics
++import java.util.Locale
++import androidx.appcompat.app.AppCompatDelegate
++import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.tasks.await
++import kotlinx.coroutines.withTimeoutOrNull
++
++private data class TranslationKey(val lyrics: Lyrics, val language: String)
++private val translationCache = TranslationRequestCache<TranslationKey, Lyrics>(weightOf = { key, value ->
++    key.lyrics.lines.orEmpty().sumOf { it.words.length + 64 } + value.lines.orEmpty().sumOf { it.words.length + 64 }
++})
+ 
+ actual suspend fun translateLyricsWithGoogle(lyrics: Lyrics, targetLanguage: String): Lyrics? {
+-    val sourceLyrics = lyrics.toSyncedLyrics()
+-    val lines = sourceLyrics.lines.orEmpty()
+-    val sample = lines.asSequence().map { it.words }.filter { line -> line.any { it.isLetter() } }
+-        .take(12).joinToString(" ").take(500)
+-    if (sample.isBlank()) return null
++    // A blank setting follows the app language, falling back to the device locale.
++    val tag = targetLanguage.trim().replace('_', '-').ifBlank {
++        AppCompatDelegate.getApplicationLocales()[0]?.toLanguageTag() ?: Locale.getDefault().toLanguageTag()
++    }
++    val target = TranslateLanguage.fromLanguageTag(tag)
++        ?: throw LyricsTranslationException(TranslationFailure.LANGUAGE)
++    val synced = lyrics.toSyncedLyrics()
++    val sourceLyrics = synced.copy(
++        id = null,
++        simpMusicLyrics = null,
++        lines = synced.lines?.map { it.copy(syllables = null) },
++    )
++    return translationCache.getOrLoad(TranslationKey(sourceLyrics, target)) {
++        val lines = sourceLyrics.lines.orEmpty()
++        val sample = lines.asSequence().map { it.words }.filter { line -> line.any { it.isLetter() } }
++            .take(24).joinToString(" ").take(1000)
++        if (sample.isBlank()) throw LyricsTranslationException(TranslationFailure.EMPTY)
+ 
+-    val target = TranslateLanguage.fromLanguageTag(targetLanguage.trim().replace('_', '-')) ?: return null
+-    val identifier = LanguageIdentification.getClient()
+-    val source = try {
+-        TranslateLanguage.fromLanguageTag(identifier.identifyLanguage(sample).await())
+-    } finally {
+-        identifier.close()
+-    } ?: return null
+-    if (source == target) return null
++        val identifier = LanguageIdentification.getClient()
++        val detected = try {
++            withTimeoutOrNull(10_000L) { identifier.identifyLanguage(sample).await() }
++                ?: throw LyricsTranslationException(TranslationFailure.TIMEOUT)
++        } finally {
++            identifier.close()
++        }
++        val source = TranslateLanguage.fromLanguageTag(detected)
++            ?: throw LyricsTranslationException(TranslationFailure.LANGUAGE)
++        if (source == target) throw LyricsTranslationException(TranslationFailure.SAME_LANGUAGE)
+ 
+-    val translator = Translation.getClient(
+-        TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage(target).build(),
+-    )
+-    return try {
+-        translator.downloadModelIfNeeded().await()
+-        val translations = mutableMapOf<String, String>()
+-        val translated = lines.map { line ->
+-            if (line.words.any { it.isLetter() }) {
+-                val text = translations[line.words] ?: translator.translate(line.words).await().also {
+-                    translations[line.words] = it
++        val translator = Translation.getClient(
++            TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage(target).build(),
++        )
++        try {
++            // Download is normally a local availability check after the first use. Do not
++            // retry blindly: the SDK manages downloads and the user can retry after reconnecting.
++            try {
++                withTimeoutOrNull(90_000L) { translator.downloadModelIfNeeded().await(); true }
++                    ?: throw LyricsTranslationException(TranslationFailure.TIMEOUT)
++            } catch (error: CancellationException) {
++                throw error
++            } catch (error: LyricsTranslationException) {
++                throw error
++            } catch (error: Exception) {
++                throw LyricsTranslationException(TranslationFailure.MODEL, error)
++            }
++            withTimeoutOrNull(60_000L) {
++                val translations = mutableMapOf<String, String>()
++                val translated = lines.map { line ->
++                    if (line.words.any { it.isLetter() }) {
++                        val text = translations[line.words] ?: translator.translate(line.words).await().also {
++                            if (it.isBlank()) throw LyricsTranslationException(TranslationFailure.EMPTY)
++                            translations[line.words] = it
++                        }
++                        line.copy(words = text, syllables = null)
++                    } else {
++                        line
++                    }
+                 }
+-                line.copy(words = text, syllables = null)
+-            } else {
+-                line
+-            }
++                sourceLyrics.copy(lines = translated)
++            } ?: throw LyricsTranslationException(TranslationFailure.TIMEOUT)
++        } finally {
++            translator.close()
+         }
+-        sourceLyrics.copy(lines = translated, id = null, simpMusicLyrics = null)
+-    } finally {
+-        translator.close()
+     }
+ }
+--- a/composeApp/src/commonMain/composeResources/values-ja/strings.xml
++++ b/composeApp/src/commonMain/composeResources/values-ja/strings.xml
+@@ -997,4 +997,10 @@
+     <string name="privacy_backup_contents">書き出すファイルにはアカウント情報とログイン情報が含まれます。保存先に選んだサービスから読み取れる場合があります。</string>
+     <string name="privacy_auto_backup_contents">アカウント情報とログイン情報を含むバックアップを、Downloads/SimpMusicに自動で保存します。</string>
+     <string name="privacy_lyrics_contribution">保存した歌詞と、ここで入力した投稿者名・メールアドレスをSimpMusicの歌詞サービスに送信します。</string>
++    <string name="lyrics_translation_timeout">翻訳がタイムアウトしました。もう一度お試しください。</string>
++    <string name="lyrics_translation_model_error">翻訳モデルを準備できません。接続を確認して再試行してください。</string>
++    <string name="lyrics_translation_language_error">言語を判定できないか、対応していない言語です。</string>
++    <string name="lyrics_translation_same_language">歌詞はすでに選択した言語です。</string>
++    <string name="lyrics_translation_failed">翻訳できませんでした。翻訳設定を確認するか、再試行してください。</string>
++    <string name="lyrics_translation_on_device">端末内で翻訳 · Google</string>
+ </resources>
+--- a/composeApp/src/commonMain/composeResources/values/strings.xml
++++ b/composeApp/src/commonMain/composeResources/values/strings.xml
+@@ -1186,4 +1186,10 @@
+     <string name="privacy_backup_contents">The exported file includes account information and sign-in credentials. The destination you choose can read it.</string>
+     <string name="privacy_auto_backup_contents">Automatically save backups containing account information and sign-in credentials to Downloads/SimpMusic.</string>
+     <string name="privacy_lyrics_contribution">Send saved lyrics, the contributor name and the email you enter to the SimpMusic lyrics service.</string>
++    <string name="lyrics_translation_timeout">Translation timed out. Please try again.</string>
++    <string name="lyrics_translation_model_error">Language model unavailable. Check your connection and retry.</string>
++    <string name="lyrics_translation_language_error">This language could not be identified or is not supported.</string>
++    <string name="lyrics_translation_same_language">The lyrics are already in the selected language.</string>
++    <string name="lyrics_translation_failed">Could not translate. Check translation settings or retry.</string>
++    <string name="lyrics_translation_on_device">On-device translation · Google</string>
+ </resources>
+--- a/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/FullscreenLyricsContent.kt
++++ b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/component/FullscreenLyricsContent.kt
+@@ -2,6 +2,21 @@
+ 
+ import com.maxrave.domain.data.model.metadata.Lyrics
+ import com.maxrave.simpmusic.expect.ui.translateLyricsWithGoogle
++import com.maxrave.simpmusic.expect.ui.LyricsTranslationException
++import com.maxrave.simpmusic.expect.ui.TranslationFailure
++import kotlinx.coroutines.withTimeoutOrNull
++import androidx.compose.runtime.mutableIntStateOf
++import androidx.compose.material3.CircularProgressIndicator
++import androidx.compose.material3.ButtonDefaults
++import androidx.compose.ui.semantics.LiveRegionMode
++import androidx.compose.ui.semantics.liveRegion
++import androidx.compose.ui.semantics.semantics
++import simpmusic.composeapp.generated.resources.lyrics_translation_failed
++import simpmusic.composeapp.generated.resources.lyrics_translation_on_device
++import simpmusic.composeapp.generated.resources.lyrics_translation_timeout
++import simpmusic.composeapp.generated.resources.lyrics_translation_model_error
++import simpmusic.composeapp.generated.resources.lyrics_translation_language_error
++import simpmusic.composeapp.generated.resources.lyrics_translation_same_language
+ import kotlinx.coroutines.CancellationException
+ import androidx.compose.animation.Animatable
+ import androidx.compose.animation.AnimatedVisibility
+@@ -135,7 +150,6 @@
+ import org.jetbrains.compose.resources.stringResource
+ import simpmusic.composeapp.generated.resources.Res
+ import simpmusic.composeapp.generated.resources.lyrics_translate_action
+-import simpmusic.composeapp.generated.resources.lyrics_google_translate_action
+ import simpmusic.composeapp.generated.resources.lyrics_translating
+ import simpmusic.composeapp.generated.resources.lyrics_translation_retry
+ import simpmusic.composeapp.generated.resources.lyrics_original_action
+@@ -1149,15 +1163,44 @@
+     backdrop: PlatformBackdrop,
+ ) {
+     val lyricsOffsetMs by sharedViewModel.getLyricsOffsetMs().collectAsStateWithLifecycle(0)
+-    val translationScope = rememberCoroutineScope()
+     val useGoogle = getPlatform() == Platform.Android
+     val translationLanguage by sharedViewModel.getLyricsTranslationLanguage().collectAsStateWithLifecycle("")
+     val original = lyricsData?.lyrics
+     var googleTranslation by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf<Lyrics?>(null) }
+-    val translation = if (useGoogle) googleTranslation else lyricsData?.translatedLyrics?.first
++    val translation = googleTranslation ?: lyricsData?.translatedLyrics?.first
+     var showTranslation by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf(true) }
+     var translating by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf(false) }
+     var translationRequested by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf(false) }
++    var requestAttempt by remember(lyricsData?.videoId, original, translationLanguage) { mutableIntStateOf(0) }
++    var failure by remember(lyricsData?.videoId, original, translationLanguage) { mutableStateOf<TranslationFailure?>(null) }
++    // Changing tracks, lyrics, language or leaving this screen cancels its request.
++    LaunchedEffect(lyricsData?.videoId, original, translationLanguage, requestAttempt) {
++        if (requestAttempt == 0 || lyricsData == null) return@LaunchedEffect
++        translating = true
++        failure = null
++        try {
++            val completed = withTimeoutOrNull(180_000L) {
++                if (useGoogle) {
++                    googleTranslation = translateLyricsWithGoogle(lyricsData.lyrics, translationLanguage)
++                } else {
++                    if (!sharedViewModel.requestLyricsTranslation(lyricsData.videoId)) {
++                        failure = TranslationFailure.EMPTY
++                    }
++                }
++                true
++            }
++            if (completed == null) failure = TranslationFailure.TIMEOUT
++        } catch (error: CancellationException) {
++            throw error
++        } catch (error: LyricsTranslationException) {
++            failure = error.reason
++        } catch (_: Exception) {
++            failure = TranslationFailure.EMPTY
++        } finally {
++            translating = false
++            translationRequested = true
++        }
++    }
+     Box(modifier = Modifier.fillMaxSize()) {
+         Crossfade(
+             targetState = lyricsData != null,
+@@ -1191,50 +1234,75 @@
+                 }
+             }
+         }
+-        // Here rather than in either layout, so portrait, landscape and Desktop all get it. Bottom-end,
+-        // over the dimmest lines. Glass, like the rest of this page's floating chrome.
++        // A small tonal control uses the same typography as the player, without a blur layer.
+         if (lyricsData != null) {
+-            TextButton(
+-                enabled = !translating,
+-                onClick = {
+-                    if (translation != null) {
+-                        showTranslation = !showTranslation
+-                    } else {
+-                        showTranslation = true
+-                        translating = true
+-                        translationScope.launch {
+-                            try {
+-                                if (useGoogle) {
+-                                    googleTranslation = translateLyricsWithGoogle(lyricsData.lyrics, translationLanguage)
+-                                } else {
+-                                    sharedViewModel.requestLyricsTranslation(lyricsData.videoId)
+-                                }
+-                            } catch (error: CancellationException) {
+-                                throw error
+-                            } catch (_: Exception) {
+-                                googleTranslation = null
+-                            } finally {
+-                                translating = false
+-                                translationRequested = true
+-                            }
++            Column(
++                modifier = Modifier.align(Alignment.BottomStart).padding(start = 24.dp, end = 76.dp, bottom = 12.dp),
++                horizontalAlignment = Alignment.Start,
++            ) {
++                TextButton(
++                    enabled = !translating,
++                    colors = ButtonDefaults.textButtonColors(
++                        containerColor = Color.Black.copy(alpha = 0.55f),
++                        contentColor = Color.White,
++                        disabledContainerColor = Color.Black.copy(alpha = 0.55f),
++                        disabledContentColor = Color.White.copy(alpha = 0.7f),
++                    ),
++                    onClick = {
++                        if (translation != null) {
++                            showTranslation = !showTranslation
++                        } else {
++                            showTranslation = true
++                            translating = true
++                            requestAttempt++
+                         }
++                    },
++                ) {
++                    if (translating) {
++                        CircularProgressIndicator(
++                            modifier = Modifier.size(14.dp),
++                            color = Color.White,
++                            strokeWidth = 1.5.dp,
++                        )
++                        Spacer(Modifier.width(8.dp))
+                     }
+-                },
+-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 44.dp)
+-                    .liquidGlass(backdrop, RoundedCornerShape(24.dp)),
+-            ) {
+-                Text(
+-                    stringResource(
+-                        when {
+-                            translating -> Res.string.lyrics_translating
+-                            showTranslation && translation != null -> Res.string.lyrics_original_action
+-                            translationRequested && translation == null -> Res.string.lyrics_translation_retry
+-                            useGoogle -> Res.string.lyrics_google_translate_action
+-                            else -> Res.string.lyrics_translate_action
+-                        },
+-                    ),
+-                    color = Color.White,
+-                )
++                    Text(
++                        stringResource(
++                            when {
++                                translating -> Res.string.lyrics_translating
++                                showTranslation && translation != null -> Res.string.lyrics_original_action
++                                translationRequested && translation == null -> Res.string.lyrics_translation_retry
++                                else -> Res.string.lyrics_translate_action
++                            },
++                        ),
++                        style = typo().labelMedium,
++                        color = Color.White,
++                    )
++                }
++                if (googleTranslation != null && showTranslation) {
++                    Text(
++                        text = stringResource(Res.string.lyrics_translation_on_device),
++                        style = typo().labelSmall,
++                        color = Color.White.copy(alpha = 0.7f),
++                    )
++                }
++                if (failure != null && translation == null) {
++                    Text(
++                        text = stringResource(
++                            when (failure) {
++                                TranslationFailure.TIMEOUT -> Res.string.lyrics_translation_timeout
++                                TranslationFailure.MODEL -> Res.string.lyrics_translation_model_error
++                                TranslationFailure.LANGUAGE -> Res.string.lyrics_translation_language_error
++                                TranslationFailure.SAME_LANGUAGE -> Res.string.lyrics_translation_same_language
++                                else -> Res.string.lyrics_translation_failed
++                            },
++                        ),
++                        style = typo().labelSmall,
++                        color = Color.White.copy(alpha = 0.8f),
++                        textAlign = TextAlign.Start,
++                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
++                    )
++                }
+             }
+         }
+         if (lyricsData.hasTiming()) {
+--- a/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt
++++ b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/viewModel/SharedViewModel.kt
+@@ -1372,6 +1372,7 @@
+         isTranslatedLyrics: Boolean,
+         lyricsProvider: LyricsProvider = LyricsProvider.SIMPMUSIC,
+     ) {
++        if (isTranslatedLyrics && _nowPlayingScreenData.value.lyricsData?.videoId != videoId) return
+         if (inputLyrics == null) {
+             _nowPlayingScreenData.update {
+                 it.copy(
+@@ -1865,9 +1866,10 @@
+ 
+     fun getLyricsTranslationLanguage() = dataStoreManager.translationLanguage
+ 
+-    suspend fun requestLyricsTranslation(videoId: String) {
+-        val lyrics = nowPlayingScreenData.value.lyricsData?.takeIf { it.videoId == videoId } ?: return
++    suspend fun requestLyricsTranslation(videoId: String): Boolean {
++        val lyrics = nowPlayingScreenData.value.lyricsData?.takeIf { it.videoId == videoId } ?: return false
+         if (lyrics.translatedLyrics == null) getSimpMusicTranslatedLyrics(videoId, lyrics.lyrics)
++        return nowPlayingScreenData.value.lyricsData?.takeIf { it.videoId == videoId }?.translatedLyrics != null
+     }
+ 
+     private suspend fun getSimpMusicTranslatedLyrics(
+@@ -1877,6 +1879,7 @@
+         val translationLanguage =
+             dataStoreManager.translationLanguage.first()
+         lyricsCanvasRepository.getSimpMusicTranslatedLyrics(videoId, translationLanguage).collectLatest { response ->
++            if (dataStoreManager.translationLanguage.first() != translationLanguage) return@collectLatest
+             val data = response.data
+             when (response) {
+                 is Resource.Success if (data != null && !data.isDeleted(videoId, LyricsProvider.SIMPMUSIC)) -> {
+@@ -1926,6 +1929,7 @@
+         videoId: String,
+         lyrics: Lyrics,
+     ) {
++        val targetLanguage = dataStoreManager.translationLanguage.first()
+         Logger.d(tag, "Get AI Translation Lyrics for $videoId")
+         if (dataStoreManager.useAITranslation.first() == TRUE &&
+             dataStoreManager.aiApiKey.first().isNotEmpty() &&
+@@ -1935,9 +1939,10 @@
+                 lyricsCanvasRepository
+                     .getSavedTranslatedLyrics(
+                         videoId,
+-                        dataStoreManager.translationLanguage.first(),
++                        targetLanguage,
+                     ).firstOrNull()
+             if (savedTranslatedLyrics != null) {
++                if (dataStoreManager.translationLanguage.first() != targetLanguage) return
+                 Logger.d(tag, "Get Saved Translated Lyrics")
+                 updateLyrics(
+                     videoId,
+@@ -1958,7 +1963,7 @@
+                 lyricsCanvasRepository
+                     .getAITranslationLyrics(
+                         lyricsForAi,
+-                        dataStoreManager.translationLanguage.first(),
++                        targetLanguage,
+                     ).cancellable()
+                     .collectLatest {
+                         val data = it.data
+@@ -1971,12 +1976,13 @@
+                                 lyricsCanvasRepository.insertTranslatedLyrics(
+                                     TranslatedLyricsEntity(
+                                         videoId = videoId,
+-                                        language = dataStoreManager.translationLanguage.first(),
++                                        language = targetLanguage,
+                                         error = false,
+                                         lines = data.lines,
+                                         syncType = data.syncType,
+                                     ),
+                                 )
++                                if (dataStoreManager.translationLanguage.first() != targetLanguage) return@collectLatest
+                                 updateLyrics(
+                                     videoId,
+                                     0,
+--- a/composeApp/src/jvmTest/kotlin/com/maxrave/simpmusic/utils/NetworkFirstInterceptorTest.kt
++++ b/composeApp/src/jvmTest/kotlin/com/maxrave/simpmusic/utils/NetworkFirstInterceptorTest.kt
+@@ -229,7 +229,7 @@
+     fun localFilesAreNotSentThroughTheNetworkFirstPath() = withFixture { fixture ->
+         val file = fixture.directory.resolve("local.img").toFile()
+         file.writeText("cover:local")
+-        val request = fixture.request.newBuilder().data(file.toURI().toString()).build()
++        val request = fixture.request.newBuilder().data(file.toURI().toString().replace("file:/", "file:///" )).build()
+ 
+         val result = assertIs<SuccessResult>(fixture.loader.execute(request))
+ 
+--- a/core/data/src/commonMain/kotlin/com/maxrave/data/repository/LyricsCanvasRepositoryImpl.kt
++++ b/core/data/src/commonMain/kotlin/com/maxrave/data/repository/LyricsCanvasRepositoryImpl.kt
+@@ -622,18 +622,12 @@
+         targetLanguage: String,
+     ): Flow<Resource<Lyrics>> =
+         flow {
+-            runCatching {
+-                Logger.w("AI Translation", "targetLanguage: $targetLanguage")
+-                aiClient
+-                    .translateLyrics(lyrics, targetLanguage)
+-                    .onSuccess { translatedLyrics ->
+-                        Logger.d("AI Translation", "translated ${translatedLyrics.lines?.size ?: 0} lines")
+-                        emit(Resource.Success(translatedLyrics))
+-                    }.onFailure { throwable ->
+-                        Logger.e("AI Translation", "Error: ${throwable.message}")
+-                        emit(Resource.Error<Lyrics>("Translation failed"))
+-                    }
+-            }
++            aiClient.translateLyrics(lyrics, targetLanguage)
++                .onSuccess { translatedLyrics ->
++                    emit(Resource.Success(translatedLyrics))
++                }.onFailure {
++                    emit(Resource.Error<Lyrics>("Translation failed"))
++                }
+         }.flowOn(Dispatchers.IO)
+ 
+     // SimpMusic Lyrics
+--- a/core/service/aiService/build.gradle.kts
++++ b/core/service/aiService/build.gradle.kts
+@@ -56,6 +56,7 @@
+                 // Add KMP dependencies here
+                 implementation(projects.domain)
+                 implementation(libs.ktor.client.core)
++                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:" + libs.versions.coroutines.android.get())
+                 implementation(libs.gemini.kotlin)
+             }
+         }
+--- a/core/service/aiService/src/commonMain/kotlin/org/simpmusic/aiservice/AiClient.kt
++++ b/core/service/aiService/src/commonMain/kotlin/org/simpmusic/aiservice/AiClient.kt
+@@ -6,9 +6,15 @@
+ import com.maxrave.domain.data.model.taste.TasteInput
+ import com.maxrave.domain.data.model.taste.TasteReading
+ import kotlin.coroutines.cancellation.CancellationException
++import kotlinx.coroutines.sync.Mutex
++import kotlinx.coroutines.sync.withLock
++import kotlinx.coroutines.withTimeoutOrNull
+ 
+ class AiClient {
+     private var aiService: AiService? = null
++    private data class TranslationKey(val service: AiService, val lyrics: Lyrics, val language: String)
++    private val translationMutex = Mutex()
++    private val translationCache = linkedMapOf<TranslationKey, Lyrics>()
+     var host = AIHost.GEMINI
+         set(value) {
+             field = value
+@@ -54,23 +60,36 @@
+         inputLyrics: Lyrics,
+         targetLanguage: String,
+     ): Result<Lyrics> =
+-        runCatching {
+-            val result =
+-                aiService?.translateLyrics(inputLyrics, targetLanguage)
+-                    ?: throw IllegalStateException("AI service is not initialized. Please set host and apiKey.")
+-
+-            // Validate: check that at least some lines were actually translated
+-            val originalWords = inputLyrics.lines?.map { it.words } ?: emptyList()
+-            val translatedWords = result.lines?.map { it.words } ?: emptyList()
+-            val unchangedCount = originalWords.zip(translatedWords).count { (orig, trans) -> orig == trans }
+-            val translatableCount = originalWords.count { it.trim().isNotEmpty() && it.trim() != "♫" }
+-
+-            // Reject if >80% of translatable lines are unchanged (likely same language or translation failed)
+-            if (translatableCount > 0 && unchangedCount.toFloat() / translatableCount > 0.8f) {
+-                throw IllegalStateException("Translation failed or returned empty lyrics or same language.")
++        translationMutex.withLock {
++            try {
++                val service = aiService ?: throw IllegalStateException("AI service is not initialized. Please set host and apiKey.")
++                val keyLyrics = inputLyrics.copy(
++                    id = null,
++                    simpMusicLyrics = null,
++                    lines = inputLyrics.lines?.map { it.copy(syllables = null) },
++                )
++                val key = TranslationKey(service, keyLyrics, targetLanguage)
++                translationCache.remove(key)?.let { cached ->
++                    translationCache[key] = cached
++                    return@withLock Result.success(cached)
++                }
++                val result = withTimeoutOrNull(120_000L) { service.translateLyrics(inputLyrics, targetLanguage) }
++                    ?: throw IllegalStateException("Translation timed out")
++                validateTranslatedWords(inputLyrics.lines.orEmpty().map { it.words }, result.lines.orEmpty().map { it.words })
++                // Do not retain unusually large lyrics. Configuration is part of the key, so
++                // changing provider, key or model cannot reuse a previous provider's answer.
++                if (inputLyrics.lines.orEmpty().sumOf { it.words.length + 64 } <= 20_000 &&
++                    result.lines.orEmpty().sumOf { it.words.length + 64 } <= 40_000
++                ) {
++                    if (translationCache.size >= 4) translationCache.remove(translationCache.keys.first())
++                    translationCache[key] = result
++                }
++                Result.success(result)
++            } catch (error: CancellationException) {
++                throw error
++            } catch (error: Exception) {
++                Result.failure(error)
+             }
+-
+-            result
+         }
+ 
+     /** The provider's model IDs for the picker in Settings; a failure means the ID is typed by hand. */
+--- a/core/service/aiService/src/commonMain/kotlin/org/simpmusic/aiservice/AiService.kt
++++ b/core/service/aiService/src/commonMain/kotlin/org/simpmusic/aiservice/AiService.kt
+@@ -189,6 +189,10 @@
+             )
+         }
+ 
++        require(translatedMap.keys == indexToWords.keys && translatedMap.values.none { it.isBlank() }) {
++            "Incomplete translation response"
++        }
++
+         // Map translated text back to original lines, preserving all timestamps
+         val translatedLines = lines.mapIndexed { index, originalLine ->
+             val translatedWords = translatedMap[index.toString()]
+--- a/gradle/libs.versions.toml
++++ b/gradle/libs.versions.toml
+@@ -1,7 +1,7 @@
+ [versions]
+ # App version
+-version-name = "2.7.0"
+-version-code = "64"
++version-name = "2.7.1"
++version-code = "65"
+ 
+ android = "9.5.3"
+ kotlin = "2.4.21"
+--- /dev/null
++++ b/composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/expect/ui/TranslationRequestCache.kt
+@@ -0,0 +1,46 @@
++package com.maxrave.simpmusic.expect.ui
++
++import kotlinx.coroutines.sync.Mutex
++import kotlinx.coroutines.sync.withLock
++import kotlin.time.TimeSource
++
++/** Serializes model work, coalesces successful requests and bounds retained lyric text.
++ * Failures and cancellations are never cached. A cancelled owner releases the lock so
++ * a waiting caller can retry. No detached coroutine outlives the requesting screen.
++ */
++internal class TranslationRequestCache<K, V : Any>(
++    private val maxEntries: Int = 8,
++    private val maxWeight: Int = 160_000,
++    private val weightOf: (K, V) -> Int,
++) {
++    private data class Entry<V>(val value: V, val weight: Int, val created: TimeSource.Monotonic.ValueTimeMark)
++    private val mutex = Mutex()
++    private val entries = linkedMapOf<K, Entry<V>>()
++    private var weight = 0
++
++    suspend fun getOrLoad(key: K, load: suspend () -> V): V = mutex.withLock {
++        entries.remove(key)?.let { entry ->
++            weight -= entry.weight
++            if (entry.created.elapsedNow().inWholeMinutes < 30) {
++                entries[key] = entry
++                weight += entry.weight
++                return@withLock entry.value
++            }
++        }
++        val value = load()
++        val entryWeight = weightOf(key, value).coerceAtLeast(1)
++        if (entryWeight <= maxWeight && maxEntries > 0) {
++            while (entries.isNotEmpty() && (entries.size >= maxEntries || weight + entryWeight > maxWeight)) {
++                weight -= entries.remove(entries.keys.first())!!.weight
++            }
++            entries[key] = Entry(value, entryWeight, TimeSource.Monotonic.markNow())
++            weight += entryWeight
++        }
++        value
++    }
++}
++
++internal enum class TranslationFailure { TIMEOUT, MODEL, LANGUAGE, SAME_LANGUAGE, EMPTY }
++
++internal class LyricsTranslationException(val reason: TranslationFailure, cause: Throwable? = null) :
++    Exception(reason.name, cause)
+--- /dev/null
++++ b/composeApp/src/jvmTest/kotlin/com/maxrave/simpmusic/expect/ui/TranslationRequestCacheTest.kt
+@@ -0,0 +1,68 @@
++package com.maxrave.simpmusic.expect.ui
++
++import kotlinx.coroutines.CompletableDeferred
++import kotlinx.coroutines.async
++import kotlinx.coroutines.cancelAndJoin
++import kotlinx.coroutines.launch
++import kotlinx.coroutines.runBlocking
++import kotlinx.coroutines.yield
++import kotlin.test.Test
++import kotlin.test.assertEquals
++import kotlin.test.assertFailsWith
++
++class TranslationRequestCacheTest {
++    private fun cache(entries: Int = 8, weight: Int = 100) =
++        TranslationRequestCache<String, String>(entries, weight) { key, value -> key.length + value.length }
++
++    @Test fun concurrentDuplicateRequestsLoadOnce() = runBlocking {
++        val cache = cache()
++        val started = CompletableDeferred<Unit>()
++        val release = CompletableDeferred<Unit>()
++        var calls = 0
++        val first = async { cache.getOrLoad("ja") { calls++; started.complete(Unit); release.await(); "日本語" } }
++        started.await()
++        val second = async { cache.getOrLoad("ja") { calls++; "wrong" } }
++        yield()
++        release.complete(Unit)
++        assertEquals("日本語", first.await())
++        assertEquals("日本語", second.await())
++        assertEquals(1, calls)
++    }
++
++    @Test fun cancellationReleasesLockAndDoesNotCache() = runBlocking {
++        val cache = cache()
++        val started = CompletableDeferred<Unit>()
++        val owner = launch { cache.getOrLoad("a") { started.complete(Unit); CompletableDeferred<String>().await() } }
++        started.await()
++        owner.cancelAndJoin()
++        assertEquals("retry", cache.getOrLoad("a") { "retry" })
++    }
++
++    @Test fun failureCanBeRetried() = runBlocking {
++        val cache = cache()
++        assertFailsWith<IllegalStateException> { cache.getOrLoad("a") { error("offline") } }
++        assertEquals("ok", cache.getOrLoad("a") { "ok" })
++    }
++
++    @Test fun leastRecentlyUsedEntryIsEvicted() = runBlocking {
++        val cache = cache(entries = 2)
++        cache.getOrLoad("a") { "A" }
++        cache.getOrLoad("b") { "B" }
++        assertEquals("A", cache.getOrLoad("a") { "wrong" })
++        cache.getOrLoad("c") { "C" }
++        assertEquals("new B", cache.getOrLoad("b") { "new B" })
++    }
++
++    @Test fun oversizeAnswerIsNotRetained() = runBlocking {
++        val cache = cache(weight = 3)
++        cache.getOrLoad("a") { "long" }
++        assertEquals("new", cache.getOrLoad("a") { "new" })
++    }
++
++    @Test fun languageKeysStaySeparate() = runBlocking {
++        val cache = cache()
++        cache.getOrLoad("ja") { "日本語" }
++        assertEquals("English", cache.getOrLoad("en") { "English" })
++        assertEquals("日本語", cache.getOrLoad("ja") { "wrong" })
++    }
++}
+--- /dev/null
++++ b/core/service/aiService/src/commonMain/kotlin/org/simpmusic/aiservice/TranslationValidation.kt
+@@ -0,0 +1,10 @@
++package org.simpmusic.aiservice
++
++/** Instrumental and blank lines are excluded from both sides of the ratio. */
++internal fun validateTranslatedWords(original: List<String>, translated: List<String>) {
++    require(original.size == translated.size) { "Incomplete translation" }
++    val pairs = original.zip(translated).filter { (text, _) -> text.isNotBlank() && text.trim() != "♫" }
++    require(pairs.isNotEmpty() && pairs.none { (_, text) -> text.isBlank() }) { "Empty translation" }
++    val unchanged = pairs.count { (before, after) -> before == after }
++    require(unchanged.toFloat() / pairs.size <= 0.8f) { "Translation failed or input is already in the target language" }
++}
+--- /dev/null
++++ b/core/service/aiService/src/commonTest/kotlin/org/simpmusic/aiservice/TranslationValidationTest.kt
+@@ -0,0 +1,22 @@
++package org.simpmusic.aiservice
++
++import kotlin.test.Test
++import kotlin.test.assertFailsWith
++
++class TranslationValidationTest {
++    @Test fun blankAndInstrumentalLinesDoNotRejectSuccessfulTranslation() {
++        validateTranslatedWords(listOf("", "♫", "hello", "", ""), listOf("", "♫", "こんにちは", "", ""))
++    }
++    @Test fun unchangedLyricsAreRejected() {
++        assertFailsWith<IllegalArgumentException> { validateTranslatedWords(listOf("hello"), listOf("hello")) }
++    }
++    @Test fun truncatedLyricsAreRejected() {
++        assertFailsWith<IllegalArgumentException> { validateTranslatedWords(listOf("one", "two"), listOf("一")) }
++    }
++    @Test fun blankAnswerIsRejected() {
++        assertFailsWith<IllegalArgumentException> { validateTranslatedWords(listOf("hello"), listOf("")) }
++    }
++    @Test fun emptyLyricsAreRejected() {
++        assertFailsWith<IllegalArgumentException> { validateTranslatedWords(emptyList(), emptyList()) }
++    }
++}
+--- /dev/null
++++ b/verification/settings.gradle.kts
+@@ -0,0 +1 @@
++rootProject.name = "translation-regression-verification"
+--- /dev/null
++++ b/verification/build.gradle.kts
+@@ -0,0 +1,20 @@
++plugins { kotlin("jvm") version "2.4.21" }
++repositories { mavenCentral() }
++dependencies {
++    testImplementation(kotlin("test-junit"))
++    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
++}
++// Compile the production files and their tests directly, without copies or app-only dependencies.
++sourceSets.test {
++    kotlin.setSrcDirs(listOf(
++        "../composeApp/src/commonMain/kotlin",
++        "../composeApp/src/jvmTest/kotlin",
++        "../core/service/aiService/src/commonMain/kotlin",
++        "../core/service/aiService/src/commonTest/kotlin",
++    ))
++    kotlin.include(
++        "**/TranslationRequestCache.kt", "**/TranslationRequestCacheTest.kt",
++        "**/TranslationValidation.kt", "**/TranslationValidationTest.kt",
++    )
++}
++tasks.test { testLogging { events("passed", "failed", "skipped") } }
+--- /dev/null
++++ b/verification/.gitignore
+@@ -0,0 +1,3 @@
++.gradle/
++build/
++.kotlin/

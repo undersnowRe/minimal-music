@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="UserLrcTest[jvm]" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-08T17:35:40.487Z" hostname="LAPTOP-GVM1FU78" time="0.049">
+  <properties/>
+  <testcase name="a heart in the lyrics is not a word time[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.025"/>
+  <testcase name="offset makes every time sooner and never below zero[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.009"/>
+  <testcase name="reports each problem with its line and the text at fault[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.005"/>
+  <testcase name="windows line endings are read like any other[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.001"/>
+  <testcase name="blank text has no lyrics and nothing to report[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.0"/>
+  <testcase name="text before the first word time starts at the line time[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.001"/>
+  <testcase name="marks cover the times, the tags and the problems[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.0"/>
+  <testcase name="plays a line at every time it carries, in time order[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.001"/>
+  <testcase name="reads plain lrc into line-synced lyrics and skips id tags[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.001"/>
+  <testcase name="accepts short times and writes them in full[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.002"/>
+  <testcase name="a problem keeps the lyrics from being saved[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.001"/>
+  <testcase name="a line without word times stays a line in word-synced lyrics[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.001"/>
+  <testcase name="reads word times into the shape the rich-sync renderer reads[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.001"/>
+  <testcase name="an empty timed line is the note the lrc parser writes[jvm]" classname="com.maxrave.simpmusic.utils.UserLrcTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

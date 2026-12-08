@@ -622,18 +622,12 @@ internal class LyricsCanvasRepositoryImpl(
         targetLanguage: String,
     ): Flow<Resource<Lyrics>> =
         flow {
-            runCatching {
-                Logger.w("AI Translation", "targetLanguage: $targetLanguage")
-                aiClient
-                    .translateLyrics(lyrics, targetLanguage)
-                    .onSuccess { translatedLyrics ->
-                        Logger.d("AI Translation", "translated ${translatedLyrics.lines?.size ?: 0} lines")
-                        emit(Resource.Success(translatedLyrics))
-                    }.onFailure { throwable ->
-                        Logger.e("AI Translation", "Error: ${throwable.message}")
-                        emit(Resource.Error<Lyrics>("Translation failed"))
-                    }
-            }
+            aiClient.translateLyrics(lyrics, targetLanguage)
+                .onSuccess { translatedLyrics ->
+                    emit(Resource.Success(translatedLyrics))
+                }.onFailure {
+                    emit(Resource.Error<Lyrics>("Translation failed"))
+                }
         }.flowOn(Dispatchers.IO)
 
     // SimpMusic Lyrics

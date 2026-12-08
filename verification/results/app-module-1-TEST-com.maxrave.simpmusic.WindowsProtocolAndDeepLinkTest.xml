@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="WindowsProtocolAndDeepLinkTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-08T17:35:39.638Z" hostname="LAPTOP-GVM1FU78" time="0.122">
+  <properties/>
+  <testcase name="standaloneInstallerPathRegistersNormally[jvm]" classname="com.maxrave.simpmusic.WindowsProtocolAndDeepLinkTest" time="0.018"/>
+  <testcase name="restoreRequestCarriesDiscordAndLastfmCallbacks[jvm]" classname="com.maxrave.simpmusic.WindowsProtocolAndDeepLinkTest" time="0.101"/>
+  <testcase name="devBuildAndJavaExeSkipRegistration[jvm]" classname="com.maxrave.simpmusic.WindowsProtocolAndDeepLinkTest" time="0.002"/>
+  <testcase name="msixWindowsAppsPathSkipsRegistrationAndFlagsStaleHkcuForCleanup[jvm]" classname="com.maxrave.simpmusic.WindowsProtocolAndDeepLinkTest" time="0.001"/>
+  <system-out><![CDATA[Debug: (DesktopDeepLinkHandler) Received URI: simpmusic://discord-auth?code=abc&state=123
+Debug: (DesktopDeepLinkHandler) Received URI: wordbyword://lastfm-auth?token=tok
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

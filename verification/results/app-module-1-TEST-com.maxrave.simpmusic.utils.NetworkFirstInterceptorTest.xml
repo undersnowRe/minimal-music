@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="NetworkFirstInterceptorTest[jvm]" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-08T17:35:38.050Z" hostname="LAPTOP-GVM1FU78" time="1.576">
+  <properties/>
+  <testcase name="freshDiskCacheKeepsItsAgeAfterMemoryIsCleared[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.885"/>
+  <testcase name="networkReplacesAnImageAlreadyInMemoryAndOnDisk[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.15"/>
+  <testcase name="missingCacheReturnsTheOriginalNetworkFailure[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.017"/>
+  <testcase name="undecodableSuccessfulResponseDoesNotOverwriteTheDiskFallback[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.07"/>
+  <testcase name="explicitCacheKeysAreKeptForNetworkAndMemoryFallback[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.057"/>
+  <testcase name="failedRefreshForcesExpiredCacheWithoutExtendingItsTtl[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.072"/>
+  <testcase name="cancellationAfterDecodingDoesNotLeaveADeadStagingKeyInMemory[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.052"/>
+  <testcase name="httpErrorsDoNotOverwriteTheDiskFallback[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.049"/>
+  <testcase name="cacheExpiresAt24HoursAndSuccessfulRefreshStartsANewTtl[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.046"/>
+  <testcase name="localFilesAreNotSentThroughTheNetworkFirstPath[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.034"/>
+  <testcase name="memoryHitWithin24HoursDoesNotCallTheNetwork[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.033"/>
+  <testcase name="explicitlyCacheOnlyRequestsDoNotTryTheNetwork[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.025"/>
+  <testcase name="offlineFallsBackToMemoryWithoutAnotherNetworkAttempt[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.028"/>
+  <testcase name="cancellationPropagatesInsteadOfFallingBack[jvm]" classname="com.maxrave.simpmusic.utils.NetworkFirstInterceptorTest" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

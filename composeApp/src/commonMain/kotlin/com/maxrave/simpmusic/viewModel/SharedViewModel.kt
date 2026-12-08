@@ -1372,6 +1372,7 @@ class SharedViewModel(
         isTranslatedLyrics: Boolean,
         lyricsProvider: LyricsProvider = LyricsProvider.SIMPMUSIC,
     ) {
+        if (isTranslatedLyrics && _nowPlayingScreenData.value.lyricsData?.videoId != videoId) return
         if (inputLyrics == null) {
             _nowPlayingScreenData.update {
                 it.copy(
@@ -1865,9 +1866,10 @@ class SharedViewModel(
 
     fun getLyricsTranslationLanguage() = dataStoreManager.translationLanguage
 
-    suspend fun requestLyricsTranslation(videoId: String) {
-        val lyrics = nowPlayingScreenData.value.lyricsData?.takeIf { it.videoId == videoId } ?: return
+    suspend fun requestLyricsTranslation(videoId: String): Boolean {
+        val lyrics = nowPlayingScreenData.value.lyricsData?.takeIf { it.videoId == videoId } ?: return false
         if (lyrics.translatedLyrics == null) getSimpMusicTranslatedLyrics(videoId, lyrics.lyrics)
+        return nowPlayingScreenData.value.lyricsData?.takeIf { it.videoId == videoId }?.translatedLyrics != null
     }
 
     private suspend fun getSimpMusicTranslatedLyrics(
@@ -1877,6 +1879,7 @@ class SharedViewModel(
         val translationLanguage =
             dataStoreManager.translationLanguage.first()
         lyricsCanvasRepository.getSimpMusicTranslatedLyrics(videoId, translationLanguage).collectLatest { response ->
+            if (dataStoreManager.translationLanguage.first() != translationLanguage) return@collectLatest
             val data = response.data
             when (response) {
                 is Resource.Success if (data != null && !data.isDeleted(videoId, LyricsProvider.SIMPMUSIC)) -> {
@@ -1926,6 +1929,7 @@ class SharedViewModel(
         videoId: String,
         lyrics: Lyrics,
     ) {
+        val targetLanguage = dataStoreManager.translationLanguage.first()
         Logger.d(tag, "Get AI Translation Lyrics for $videoId")
         if (dataStoreManager.useAITranslation.first() == TRUE &&
             dataStoreManager.aiApiKey.first().isNotEmpty() &&
@@ -1935,9 +1939,10 @@ class SharedViewModel(
                 lyricsCanvasRepository
                     .getSavedTranslatedLyrics(
                         videoId,
-                        dataStoreManager.translationLanguage.first(),
+                        targetLanguage,
                     ).firstOrNull()
             if (savedTranslatedLyrics != null) {
+                if (dataStoreManager.translationLanguage.first() != targetLanguage) return
                 Logger.d(tag, "Get Saved Translated Lyrics")
                 updateLyrics(
                     videoId,
@@ -1958,7 +1963,7 @@ class SharedViewModel(
                 lyricsCanvasRepository
                     .getAITranslationLyrics(
                         lyricsForAi,
-                        dataStoreManager.translationLanguage.first(),
+                        targetLanguage,
                     ).cancellable()
                     .collectLatest {
                         val data = it.data
@@ -1971,12 +1976,13 @@ class SharedViewModel(
                                 lyricsCanvasRepository.insertTranslatedLyrics(
                                     TranslatedLyricsEntity(
                                         videoId = videoId,
-                                        language = dataStoreManager.translationLanguage.first(),
+                                        language = targetLanguage,
                                         error = false,
                                         lines = data.lines,
                                         syncType = data.syncType,
                                     ),
                                 )
+                                if (dataStoreManager.translationLanguage.first() != targetLanguage) return@collectLatest
                                 updateLyrics(
                                     videoId,
                                     0,

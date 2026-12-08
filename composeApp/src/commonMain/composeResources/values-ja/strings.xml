@@ -997,4 +997,10 @@
     <string name="privacy_backup_contents">書き出すファイルにはアカウント情報とログイン情報が含まれます。保存先に選んだサービスから読み取れる場合があります。</string>
     <string name="privacy_auto_backup_contents">アカウント情報とログイン情報を含むバックアップを、Downloads/SimpMusicに自動で保存します。</string>
     <string name="privacy_lyrics_contribution">保存した歌詞と、ここで入力した投稿者名・メールアドレスをSimpMusicの歌詞サービスに送信します。</string>
+    <string name="lyrics_translation_timeout">翻訳がタイムアウトしました。もう一度お試しください。</string>
+    <string name="lyrics_translation_model_error">翻訳モデルを準備できません。接続を確認して再試行してください。</string>
+    <string name="lyrics_translation_language_error">言語を判定できないか、対応していない言語です。</string>
+    <string name="lyrics_translation_same_language">歌詞はすでに選択した言語です。</string>
+    <string name="lyrics_translation_failed">翻訳できませんでした。翻訳設定を確認するか、再試行してください。</string>
+    <string name="lyrics_translation_on_device">端末内で翻訳 · Google</string>
 </resources>

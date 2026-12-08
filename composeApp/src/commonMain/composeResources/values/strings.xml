@@ -1186,4 +1186,10 @@
     <string name="privacy_backup_contents">The exported file includes account information and sign-in credentials. The destination you choose can read it.</string>
     <string name="privacy_auto_backup_contents">Automatically save backups containing account information and sign-in credentials to Downloads/SimpMusic.</string>
     <string name="privacy_lyrics_contribution">Send saved lyrics, the contributor name and the email you enter to the SimpMusic lyrics service.</string>
+    <string name="lyrics_translation_timeout">Translation timed out. Please try again.</string>
+    <string name="lyrics_translation_model_error">Language model unavailable. Check your connection and retry.</string>
+    <string name="lyrics_translation_language_error">This language could not be identified or is not supported.</string>
+    <string name="lyrics_translation_same_language">The lyrics are already in the selected language.</string>
+    <string name="lyrics_translation_failed">Could not translate. Check translation settings or retry.</string>
+    <string name="lyrics_translation_on_device">On-device translation · Google</string>
 </resources>

@@ -1,0 +1,43 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/C:/Users/imgen/.gradle/wrapper/dists/gradle-9.8.1-bin/a2l6ltp3k1vth6lwipzm5p2jp/gradle-9.8.1/lib/native-platform-0.22-milestone-29.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :compileKotlin NO-SOURCE
+> Task :compileJava NO-SOURCE
+> Task :processResources NO-SOURCE
+> Task :classes UP-TO-DATE
+> Task :jar
+> Task :processTestResources NO-SOURCE
+> Task :compileTestKotlin
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses UP-TO-DATE
+
+> Task :test
+
+TranslationRequestCacheTest > oversizeAnswerIsNotRetained PASSED
+
+TranslationRequestCacheTest > failureCanBeRetried PASSED
+
+TranslationRequestCacheTest > cancellationReleasesLockAndDoesNotCache PASSED
+
+TranslationRequestCacheTest > concurrentDuplicateRequestsLoadOnce PASSED
+
+TranslationRequestCacheTest > leastRecentlyUsedEntryIsEvicted PASSED
+
+TranslationRequestCacheTest > languageKeysStaySeparate PASSED
+
+TranslationValidationTest > unchangedLyricsAreRejected PASSED
+
+TranslationValidationTest > emptyLyricsAreRejected PASSED
+
+TranslationValidationTest > blankAndInstrumentalLinesDoNotRejectSuccessfulTranslation PASSED
+
+TranslationValidationTest > truncatedLyricsAreRejected PASSED
+
+TranslationValidationTest > blankAnswerIsRejected PASSED
+
+BUILD SUCCESSFUL in 11s
+3 actionable tasks: 3 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="PromoSelectionTest[jvm]" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-08T17:35:40.255Z" hostname="LAPTOP-GVM1FU78" time="0.223">
+  <properties/>
+  <testcase name="an unreadable block decodes to nothing[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.179"/>
+  <testcase name="the lyrics line takes the words for the user's language, english otherwise[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.0"/>
+  <testcase name="a lyrics entry is never a launch banner, and a banner never a lyrics line[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.005"/>
+  <testcase name="one malformed entry is dropped alone[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.003"/>
+  <testcase name="a hotfix is offered over the release it fixes, and a final release over its beta[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.002"/>
+  <testcase name="hides a banner whose screen this user does not have, with no requires in the config[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.006"/>
+  <testcase name="the lyrics line keeps a banner's rules[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.0"/>
+  <testcase name="compares versions number by number[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.0"/>
+  <testcase name="a mac gets the macos banner on its turn, other devices skip it[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.005"/>
+  <testcase name="skips when a requirement is not met or not understood[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.001"/>
+  <testcase name="each banner shows once per version, then the next one has its turn[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.001"/>
+  <testcase name="only a newer release counts as an update[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.001"/>
+  <testcase name="names the os the way requires spells it[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.001"/>
+  <testcase name="an entry that names no os shows on every device, as before[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.001"/>
+  <testcase name="skips a banner this version is too old for[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.0"/>
+  <testcase name="skips entries without an id, a link or an image, and keeps the config's order[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.001"/>
+  <testcase name="a blank image for the language falls back to english[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.0"/>
+  <testcase name="picks the image for the user's language[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.001"/>
+  <testcase name="falls back to the english image[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.0"/>
+  <testcase name="an entry limited by os shows on any of the systems it names[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.001"/>
+  <testcase name="the lyrics line opens only an https page, since an app screen would open behind the player[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.001"/>
+  <testcase name="skips a banner whose link a tap could not open[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.002"/>
+  <testcase name="an os still needs every other requirement[jvm]" classname="com.maxrave.simpmusic.utils.PromoSelectionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TranslationRequestCacheTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-08T17:35:39.769Z" hostname="LAPTOP-GVM1FU78" time="0.075">
+  <properties/>
+  <testcase name="oversizeAnswerIsNotRetained[jvm]" classname="com.maxrave.simpmusic.expect.ui.TranslationRequestCacheTest" time="0.005"/>
+  <testcase name="failureCanBeRetried[jvm]" classname="com.maxrave.simpmusic.expect.ui.TranslationRequestCacheTest" time="0.008"/>
+  <testcase name="cancellationReleasesLockAndDoesNotCache[jvm]" classname="com.maxrave.simpmusic.expect.ui.TranslationRequestCacheTest" time="0.026"/>
+  <testcase name="concurrentDuplicateRequestsLoadOnce[jvm]" classname="com.maxrave.simpmusic.expect.ui.TranslationRequestCacheTest" time="0.027"/>
+  <testcase name="leastRecentlyUsedEntryIsEvicted[jvm]" classname="com.maxrave.simpmusic.expect.ui.TranslationRequestCacheTest" time="0.005"/>
+  <testcase name="languageKeysStaySeparate[jvm]" classname="com.maxrave.simpmusic.expect.ui.TranslationRequestCacheTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

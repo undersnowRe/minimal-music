@@ -189,6 +189,10 @@ class AiService(
             )
         }
 
+        require(translatedMap.keys == indexToWords.keys && translatedMap.values.none { it.isBlank() }) {
+            "Incomplete translation response"
+        }
+
         // Map translated text back to original lines, preserving all timestamps
         val translatedLines = lines.mapIndexed { index, originalLine ->
             val translatedWords = translatedMap[index.toString()]
