@@ -28,6 +28,8 @@ jobs:
           java-version: '21'
           cache: gradle
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
       - name: Prepare Android SDK
         shell: bash
         run: |
@@ -36,6 +38,7 @@ jobs:
           sdkmanager --list > "$RUNNER_TEMP/sdk-packages.txt"
           platform=$(awk -F '|' '{gsub(/^[ \t]+|[ \t]+$/, "", $1); if ($1 ~ /^platforms;android-37(\.2|\.0|(-ext[0-9]+))?$/) print $1}' "$RUNNER_TEMP/sdk-packages.txt" | sort -Vu | tail -1)
           if [ -n "$platform" ]; then sdkmanager "$platform"; fi
+          sdkmanager "build-tools;36.0.0"
       - name: Retrieve reference v07 APK
         uses: actions/checkout@v6
         with:
