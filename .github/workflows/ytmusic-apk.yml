@@ -1,0 +1,117 @@
+name: YT Music APK
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ytmusic-apk-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: '21'
+          cache: gradle
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          set -eu
+          (yes | sdkmanager --licenses >/dev/null) || true
+          sdkmanager --list > "$RUNNER_TEMP/sdk-packages.txt"
+          platform=$(awk -F '|' '{gsub(/^[ \t]+|[ \t]+$/, "", $1); if ($1 ~ /^platforms;android-37(\.2|\.0|(-ext[0-9]+))?$/) print $1}' "$RUNNER_TEMP/sdk-packages.txt" | sort -Vu | tail -1)
+          if [ -n "$platform" ]; then sdkmanager "$platform"; fi
+      - name: Retrieve reference v07 APK
+        uses: actions/checkout@v6
+        with:
+          ref: apk
+          path: previous-apk
+          persist-credentials: true
+          lfs: false
+      - name: Check reference integrity
+        run: |
+          git -C previous-apk lfs pull --include=ytmusic-v07.apk --exclude=""
+          echo "f994b875d834edff79e5685fc39713ef8569da8c97f4c0bcd36d70c93ff2a3f4  previous-apk/ytmusic-v07.apk" | sha256sum -c -
+          git -C previous-apk config --local --unset-all http.https://github.com/.extraheader || true
+      - name: Set monotonically increasing app version
+        id: version
+        run: |
+          code=$((65 + GITHUB_RUN_NUMBER))
+          release=$((7 + GITHUB_RUN_NUMBER))
+          sed -i "s/^version-code = .*/version-code = \"$code\"/" gradle/libs.versions.toml
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+      - name: Build FOSS debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew exportLibraryDefinitions -PisFullBuild=false --no-configuration-cache
+          ./gradlew :androidApp:assembleDebug -PisFullBuild=false --no-configuration-cache --console=plain
+      - name: Sign and verify upgrade compatibility
+        env:
+          KEY_B64: ${{ secrets.BASE_64_SIGNING_KEY }}
+          STORE_PASS: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+          RELEASE: ${{ steps.version.outputs.release }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$KEY_B64" && test -n "$STORE_PASS" && test -n "$KEY_ALIAS" && test -n "$KEY_PASS"
+          umask 077
+          key="$RUNNER_TEMP/ytmusic.keystore"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEY_B64" | base64 -d > "$key"
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          signer="$tools/apksigner"
+          aapt="$tools/aapt"
+          mapfile -t apks < <(find androidApp/build/outputs/apk/debug -name '*.apk' -type f)
+          test "${#apks[@]}" -eq 1
+          mkdir -p dist
+          output="dist/ytmusic-v$RELEASE.apk"
+          "$signer" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out "$output" "${apks[0]}"
+          "$signer" verify --verbose "$output"
+          cert() { "$signer" verify --print-certs "$1" | grep -F 'certificate SHA-256 digest:' | sort; }
+          old_cert=$(cert previous-apk/ytmusic-v07.apk)
+          new_cert=$(cert "$output")
+          test -n "$old_cert" && test "$old_cert" = "$new_cert" || { echo "::error::Signing certificate differs from v07"; exit 1; }
+          package() { "$aapt" dump badging "$1" | sed -n "s/^package: name='\([^']*\)'.*/\1/p"; }
+          version() { "$aapt" dump badging "$1" | sed -n "s/^package: .*versionCode='\([^']*\)'.*/\1/p"; }
+          old_package=$(package previous-apk/ytmusic-v07.apk)
+          new_package=$(package "$output")
+          test -n "$old_package" && test "$old_package" = "$new_package"
+          old_code=$(version previous-apk/ytmusic-v07.apk)
+          new_code=$(version "$output")
+          test "$new_code" = "$VERSION_CODE" && test "$new_code" -gt "$old_code"
+          sha256sum "$output" > "$output.sha256"
+          rm -f "$output.idsig"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ytmusic-v${{ steps.version.outputs.release }}
+          path: dist/
+          if-no-files-found: error
+      - name: Publish signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ steps.version.outputs.release }}
+        run: |
+          tag="ytmusic-v$RELEASE"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::error::Release already exists; refusing to replace an existing APK"
+            exit 1
+          fi
+          gh release create "$tag" "dist/ytmusic-v$RELEASE.apk" "dist/ytmusic-v$RELEASE.apk.sha256" --target "$GITHUB_SHA" --title "YT Music v$RELEASE" --notes "FOSS debug APK. Package, signing certificate and version upgrade verified against v07. Source: $GITHUB_SHA. Device testing not performed."
