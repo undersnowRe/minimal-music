@@ -1,10 +1,7 @@
 package com.maxrave.simpmusic.viewModel
 
 import androidx.lifecycle.viewModelScope
-import com.maxrave.common.SELECTED_LANGUAGE
-import com.maxrave.common.SUPPORTED_LANGUAGE
 import com.maxrave.domain.data.entities.SongEntity
-import com.maxrave.domain.data.model.home.HomeDataCombine
 import com.maxrave.domain.data.model.home.HomeItem
 import com.maxrave.domain.data.model.home.chart.Chart
 import com.maxrave.domain.data.model.mood.Mood
@@ -14,8 +11,10 @@ import com.maxrave.domain.repository.HomeRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,10 +23,11 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.music_video
 import simpmusic.composeapp.generated.resources.new_release
@@ -54,8 +54,10 @@ class HomeViewModel(
     val accountInfo: StateFlow<Pair<String?, String?>?> = _accountInfo
 
     private var homeJob: Job? = null
+    private var paginationJob: Job? = null
+    private var chartJob: Job? = null
 
-    val showSnackBarErrorState = MutableSharedFlow<String>()
+    val showSnackBarErrorState = MutableSharedFlow<String>(extraBufferCapacity = 1)
 
     private val _chart: MutableStateFlow<Chart?> = MutableStateFlow(null)
     val chart: StateFlow<Chart?> = _chart
@@ -65,8 +67,6 @@ class HomeViewModel(
 
     val loading = MutableStateFlow<Boolean>(true)
     val loadingChart = MutableStateFlow<Boolean>(true)
-    private var regionCode: String = ""
-    private var language: String = ""
 
     private val _songEntity: MutableStateFlow<SongEntity?> = MutableStateFlow(null)
     val songEntity: StateFlow<SongEntity?> = _songEntity
@@ -91,87 +91,41 @@ class HomeViewModel(
     val homeBackground: StateFlow<String?> = _homeBackground
 
     init {
-        if (runBlocking { dataStoreManager.cookie.first() }.isEmpty() &&
-            runBlocking {
-                dataStoreManager.shouldShowLogInRequiredAlert.first() == TRUE
-            }
-        ) {
-            _showLogInAlert.update { true }
-        }
-        homeJob = Job()
         viewModelScope.launch {
-            regionCodeChart.value = dataStoreManager.chartKey.first()
-            exploreChart(regionCodeChart.value ?: "ZZ")
-            language = dataStoreManager.getString(SELECTED_LANGUAGE).first()
-                ?: SUPPORTED_LANGUAGE.codes.first()
-            //  refresh when region change
-            val job1 =
-                launch {
-                    dataStoreManager.location.distinctUntilChanged().collect {
-                        regionCode = it
-                        getHomeItemList(params.value)
-                    }
-                }
-            //  refresh when language change
-            val job2 =
-                launch {
-                    dataStoreManager.language.distinctUntilChanged().collect {
-                        language = it
-                        getHomeItemList(params.value)
-                    }
-                }
-            val job3 =
-                launch {
-                    dataStoreManager.cookie.distinctUntilChanged().collect {
-                        getHomeItemList(params.value)
-                        _accountInfo.emit(
-                            Pair(
-                                dataStoreManager.getString("AccountName").first(),
-                                dataStoreManager.getString("AccountThumbUrl").first(),
-                            ),
-                        )
-                    }
-                }
-            val job4 =
-                launch {
-                    params.collectLatest {
-                        getHomeItemList(it)
-                    }
-                }
-            val job5 =
-                launch {
-                    dataStoreManager
-                        .cookie
-                        .distinctUntilChanged()
-                        .collectLatest {
-                            if (it.isNotEmpty()) {
-                                Logger.w(tag, "Cookie changed, refreshing home")
-                                loading.value = true
-                                delay(1000) // To wait for the cookie to be saved properly
-                                getHomeItemList(params.value)
-                            }
-                        }
-                }
-            val job6 =
-                launch {
-                    homeItemList.collectLatest { list ->
-                        _mainHomeThumbnail.value =
-                            list
-                                .firstOrNull()
-                                ?.contents
-                                ?.firstOrNull()
-                                ?.thumbnails
-                                ?.lastOrNull()
-                                ?.url
-                    }
-                }
-            job1.join()
-            job2.join()
-            job3.join()
-            job4.join()
-            job5.join()
-            job6.join()
+            if (dataStoreManager.cookie.first().isEmpty() &&
+                dataStoreManager.shouldShowLogInRequiredAlert.first() == TRUE
+            ) {
+                _showLogInAlert.value = true
+            }
         }
+        viewModelScope.launch {
+            // A single initial emission replaces four competing startup refreshes.
+            combine(
+                dataStoreManager.location.distinctUntilChanged(),
+                dataStoreManager.language.distinctUntilChanged(),
+                dataStoreManager.cookie.distinctUntilChanged(),
+                params,
+            ) { _, _, _, selectedParams -> selectedParams }
+                .collect { getHomeItemList(it) }
+        }
+        viewModelScope.launch {
+            homeItemList.collectLatest { list ->
+                _mainHomeThumbnail.value =
+                    list.firstOrNull()?.contents?.firstOrNull()?.thumbnails?.lastOrNull()?.url
+            }
+        }
+    }
+
+    private suspend fun refreshAccountInfo() {
+        _accountInfo.value =
+            if (dataStoreManager.cookie.first().isEmpty()) {
+                null
+            } else {
+                Pair(
+                    dataStoreManager.getString("AccountName").first(),
+                    dataStoreManager.getString("AccountThumbUrl").first(),
+                )
+            }
     }
 
     fun doneShowLogInAlert(neverShowAgain: Boolean = false) {
@@ -184,105 +138,78 @@ class HomeViewModel(
     }
 
     fun getHomeItemList(params: String? = null) {
+        homeJob?.cancel()
+        paginationJob?.cancel()
         loading.value = true
         _homeListState.value = ListState.LOADING
-        language =
-            runBlocking {
-                dataStoreManager.getString(SELECTED_LANGUAGE).first()
-                    ?: SUPPORTED_LANGUAGE.codes.first()
-            }
-        regionCode = runBlocking { dataStoreManager.location.first() }
-        homeJob?.cancel()
+        _continuation.value = null
         homeJob =
             viewModelScope.launch {
-                combine(
-                    homeRepository.getHomeData(
-                        params,
-                        getString(Res.string.view_count),
-                        getString(Res.string.song),
-                    ),
-                    homeRepository.getMoodAndMomentsData(),
-                    homeRepository.getChartData(dataStoreManager.chartKey.first()),
-                    homeRepository.getNewRelease(
-                        getString(Res.string.new_release),
-                        getString(Res.string.music_video),
-                    ),
-                ) { home, exploreMood, exploreChart, newRelease ->
-                    HomeDataCombine(home, exploreMood, exploreChart, newRelease)
-                }.collect { result ->
-                    val home = result.home
-                    Logger.d("home size", "${home.data?.second?.size}")
-                    val exploreMoodItem = result.mood
-                    val chart = result.chart
-                    val newRelease = result.newRelease
-                    when (home) {
-                        is Resource.Success -> {
-                            _continuation.value = home.data?.first
-                            _homeItemList.value = home.data?.second ?: listOf()
-                            _homeBackground.value = home.data?.third
+                // Home is the critical path. Slow or empty auxiliary flows cannot block it.
+                launch {
+                    try {
+                        val result =
+                            withTimeoutOrNull(25_000L) {
+                                homeRepository.getHomeData(
+                                    params,
+                                    getString(Res.string.view_count),
+                                    getString(Res.string.song),
+                                ).firstOrNull()
+                            }
+                        coroutineContext.ensureActive()
+                        if (result is Resource.Success) {
+                            _continuation.value = result.data?.first
+                            _homeItemList.value = result.data?.second.orEmpty()
+                            _homeBackground.value = result.data?.third
+                        } else {
+                            _homeItemList.value = emptyList()
+                            _homeBackground.value = null
+                            result?.message?.let { showSnackBarErrorState.tryEmit(it) }
                         }
-
-                        else -> {
-                            _continuation.value = null
-                            _homeItemList.value = listOf()
-                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        _homeItemList.value = emptyList()
+                        _homeBackground.value = null
+                        Logger.w(tag, "Home request failed: ${e.message}")
                     }
-                    if (continuation.value.isNullOrEmpty()) {
-                        _homeListState.value = ListState.PAGINATION_EXHAUST
-                    } else {
-                        _homeListState.value = ListState.IDLE
-                    }
-                    when (chart) {
-                        is Resource.Success -> {
-                            _chart.value = chart.data
-                        }
-
-                        else -> {
-                            _chart.value = null
-                        }
-                    }
-                    when (newRelease) {
-                        is Resource.Success -> {
-                            _newRelease.value = newRelease.data ?: arrayListOf()
-                        }
-
-                        else -> {
-                            _newRelease.value = arrayListOf()
-                        }
-                    }
-                    when (exploreMoodItem) {
-                        is Resource.Success -> {
-                            _exploreMoodItem.value = exploreMoodItem.data
-                        }
-
-                        else -> {
-                            _exploreMoodItem.value = null
-                        }
-                    }
-                    regionCodeChart.value = dataStoreManager.chartKey.first()
-                    Logger.d("HomeViewModel", "getHomeItemList: $result")
-                    dataStoreManager.cookie.first().let {
-                        if (it != "") {
-                            _accountInfo.emit(
-                                Pair(
-                                    dataStoreManager.getString("AccountName").first(),
-                                    dataStoreManager.getString("AccountThumbUrl").first(),
-                                ),
-                            )
-                        }
-                    }
-                    when {
-                        home is Resource.Error -> home.message
-                        exploreMoodItem is Resource.Error -> exploreMoodItem.message
-                        chart is Resource.Error -> chart.message
-                        else -> null
-                    }?.let {
-                        showSnackBarErrorState.emit(it)
-                        Logger.w("Error", "getHomeItemList: ${home.message}")
-                        Logger.w("Error", "getHomeItemList: ${exploreMoodItem.message}")
-                        Logger.w("Error", "getHomeItemList: ${chart.message}")
-                    }
+                    _homeListState.value =
+                        if (_continuation.value.isNullOrEmpty()) ListState.PAGINATION_EXHAUST else ListState.IDLE
                     loading.value = false
+                    refreshAccountInfo()
+                }
+                launch {
+                    refreshAccountInfo()
+                }
+                launch {
+                    try {
+                        homeRepository.getMoodAndMomentsData().collect { result ->
+                            if (result is Resource.Success) _exploreMoodItem.value = result.data
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Logger.w(tag, "Mood request failed: ${e.message}")
+                    }
+                }
+                launch {
+                    try {
+                        homeRepository.getNewRelease(
+                            getString(Res.string.new_release),
+                            getString(Res.string.music_video),
+                        ).collect { result ->
+                            if (result is Resource.Success) _newRelease.value = result.data.orEmpty()
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Logger.w(tag, "New release request failed: ${e.message}")
+                    }
+                }
+                launch {
+                    if (chartJob?.isActive != true) {
+                        exploreChart(regionCodeChart.value ?: dataStoreManager.chartKey.first())
+                    }
                 }
             }
     }
@@ -293,7 +220,9 @@ class HomeViewModel(
     }
 
     fun getContinueHomeItem(continuation: String?) {
-        viewModelScope.launch {
+        if (_homeListState.value != ListState.IDLE || paginationJob?.isActive == true) return
+        _homeListState.value = ListState.PAGINATING
+        paginationJob = viewModelScope.launch {
             if (continuation.isNullOrEmpty()) {
                 _homeListState.value = ListState.PAGINATION_EXHAUST
                 return@launch
@@ -331,25 +260,24 @@ class HomeViewModel(
     }
 
     fun exploreChart(region: String) {
-        viewModelScope.launch {
-            loadingChart.value = true
-            homeRepository
-                .getChartData(
-                    region,
-                ).collect { values ->
-                    regionCodeChart.value = region
-                    dataStoreManager.setChartKey(region)
-                    when (values) {
-                        is Resource.Success -> {
-                            _chart.value = values.data
-                        }
-
-                        else -> {
-                            _chart.value = null
-                        }
-                    }
-                    loadingChart.value = false
+        chartJob?.cancel()
+        regionCodeChart.value = region
+        loadingChart.value = true
+        chartJob = viewModelScope.launch {
+            try {
+                val result = withTimeoutOrNull(25_000L) {
+                    homeRepository.getChartData(region).firstOrNull()
                 }
+                coroutineContext.ensureActive()
+                _chart.value = if (result is Resource.Success) result.data else null
+                dataStoreManager.setChartKey(region)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _chart.value = null
+                Logger.w(tag, "Chart request failed: ${e.message}")
+            }
+            loadingChart.value = false
         }
     }
 
@@ -360,6 +288,8 @@ class HomeViewModel(
     override fun onCleared() {
         super.onCleared()
         homeJob?.cancel()
+        paginationJob?.cancel()
+        chartJob?.cancel()
     }
 
     companion object {

@@ -140,6 +140,7 @@ import com.maxrave.simpmusic.ui.theme.LocalIsDarkTheme
 import com.maxrave.simpmusic.ui.theme.typo
 import com.maxrave.simpmusic.viewModel.SharedViewModel
 import com.maxrave.simpmusic.viewModel.UIEvent
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -225,7 +226,7 @@ fun MiniPlayer(
         label = "",
     )
 
-    val offsetX = remember { Animatable(initialValue = 0f) }
+    var offsetX by remember { mutableFloatStateOf(0f) }
     val offsetY = remember { Animatable(0f) }
 
     var loading by rememberSaveable {
@@ -346,42 +347,43 @@ fun MiniPlayer(
                         Row(
                             modifier =
                                 Modifier
-                                    .offset { IntOffset(offsetX.value.roundToInt(), 0) }
+                                    .offset { IntOffset(offsetX.roundToInt(), 0) }
                                     .pointerInput(Unit) {
+                                        // Accumulate real pointer deltas, not an animation's lagging value.
+                                        // Compose already applies horizontal touch slop before starting.
+                                        val switchDistance = 32.dp.toPx()
+                                        var dragDistance = 0f
+                                        var resetJob: Job? = null
+                                        fun resetOffset() {
+                                            resetJob?.cancel()
+                                            resetJob = coroutineScope.launch {
+                                                Animatable(offsetX).animateTo(0f, tween(120)) {
+                                                    offsetX = value
+                                                }
+                                            }
+                                        }
                                         detectHorizontalDragGestures(
                                             onDragStart = {
+                                                resetJob?.cancel()
+                                                dragDistance = 0f
+                                                offsetX = 0f
                                             },
-                                            onHorizontalDrag = {
-                                                change: PointerInputChange,
-                                                dragAmount: Float,
-                                                ->
-                                                coroutineScope.launch {
-                                                    change.consume()
-                                                    offsetX.animateTo(offsetX.value + dragAmount * 2)
-                                                    Logger.w("MiniPlayer", "Dragged ${offsetX.value}")
-                                                }
+                                            onHorizontalDrag = { change, dragAmount ->
+                                                change.consume()
+                                                dragDistance += dragAmount
+                                                offsetX = dragDistance
                                             },
                                             onDragCancel = {
-                                                Logger.w("MiniPlayer", "Drag Cancelled")
-                                                coroutineScope.launch {
-                                                    if (offsetX.value > 200) {
-                                                        sharedViewModel.onUIEvent(UIEvent.Previous)
-                                                    } else if (offsetX.value < -120) {
-                                                        sharedViewModel.onUIEvent(UIEvent.Next)
-                                                    }
-                                                    offsetX.animateTo(0f)
-                                                }
+                                                // A cancelled gesture must never skip a track.
+                                                resetOffset()
                                             },
                                             onDragEnd = {
-                                                Logger.w("MiniPlayer", "Drag Ended")
-                                                coroutineScope.launch {
-                                                    if (offsetX.value > 200) {
-                                                        sharedViewModel.onUIEvent(UIEvent.Previous)
-                                                    } else if (offsetX.value < -120) {
-                                                        sharedViewModel.onUIEvent(UIEvent.Next)
-                                                    }
-                                                    offsetX.animateTo(0f)
+                                                if (dragDistance >= switchDistance) {
+                                                    sharedViewModel.onUIEvent(UIEvent.Previous)
+                                                } else if (dragDistance <= -switchDistance) {
+                                                    sharedViewModel.onUIEvent(UIEvent.Next)
                                                 }
+                                                resetOffset()
                                             },
                                         )
                                     },
