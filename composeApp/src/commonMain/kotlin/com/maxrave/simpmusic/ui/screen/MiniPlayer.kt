@@ -347,7 +347,6 @@ fun MiniPlayer(
                         Row(
                             modifier =
                                 Modifier
-                                    .offset { IntOffset(offsetX.roundToInt(), 0) }
                                     .pointerInput(Unit) {
                                         // Accumulate real pointer deltas, not an animation's lagging value.
                                         // Compose already applies horizontal touch slop before starting.
@@ -386,7 +385,7 @@ fun MiniPlayer(
                                                 resetOffset()
                                             },
                                         )
-                                    },
+                                    }.offset { IntOffset(offsetX.roundToInt(), 0) },
                         ) {
                             Box(
                                 modifier =
