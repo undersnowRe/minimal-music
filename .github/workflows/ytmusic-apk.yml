@@ -19,6 +19,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - name: Check required signing secrets
+        env:
+          KEY_B64: ${{ secrets.BASE_64_SIGNING_KEY }}
+          STORE_PASS: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=0
+          for pair in KEY_B64:BASE_64_SIGNING_KEY STORE_PASS:KEY_STORE_PASSWORD KEY_ALIAS:ALIAS KEY_PASS:KEY_PASSWORD; do
+            var=${pair%%:*}
+            label=${pair#*:}
+            if [ -z "${!var}" ]; then
+              echo "::error::Missing repository secret $label"
+              missing=1
+            else
+              echo "$label: configured"
+            fi
+          done
+          test "$missing" -eq 0
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -51,6 +72,35 @@ jobs:
           git -C previous-apk lfs pull --include=ytmusic-v07.apk --exclude=""
           echo "f994b875d834edff79e5685fc39713ef8569da8c97f4c0bcd36d70c93ff2a3f4  previous-apk/ytmusic-v07.apk" | sha256sum -c -
           git -C previous-apk config --local --unset-all http.https://github.com/.extraheader || true
+      - name: Verify signing key against v07 before building
+        env:
+          KEY_B64: ${{ secrets.BASE_64_SIGNING_KEY }}
+          STORE_PASS: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          printf '%s' "$KEY_B64" | base64 -d > "$temp/key"
+          test -s "$temp/key"
+          signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          test -x "$signer"
+          keytool -exportcert -keystore "$temp/key" -storepass:env STORE_PASS -alias "$KEY_ALIAS" -file "$temp/cert.der" >/dev/null
+          expected=$(sha256sum "$temp/cert.der" | cut -d' ' -f1)
+          actual=$("$signer" verify --print-certs previous-apk/ytmusic-v07.apk | awk -F ': ' '/^Signer #[0-9]+ certificate SHA-256 digest: / {print tolower($2)}')
+          test -n "$actual"
+          if [ "$expected" != "$actual" ]; then
+            echo "::error::Signing certificate does not match v07"
+            exit 1
+          fi
+          "$signer" sign --ks "$temp/key" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out "$temp/probe.apk" previous-apk/ytmusic-v07.apk
+          "$signer" verify "$temp/probe.apk"
+          probe=$("$signer" verify --print-certs "$temp/probe.apk" | awk -F ': ' '/^Signer #[0-9]+ certificate SHA-256 digest: / {print tolower($2)}')
+          test "$probe" = "$actual"
+          echo "v07 signing certificate and private key verified successfully"
       - name: Set monotonically increasing app version
         id: version
         env:
@@ -87,7 +137,7 @@ jobs:
           key="$RUNNER_TEMP/ytmusic.keystore"
           trap 'rm -f "$key"' EXIT
           printf '%s' "$KEY_B64" | base64 -d > "$key"
-          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          tools="$ANDROID_HOME/build-tools/36.0.0"
           signer="$tools/apksigner"
           aapt="$tools/aapt"
           mapfile -t apks < <(find androidApp/build/outputs/apk/debug -name '*.apk' -type f)
