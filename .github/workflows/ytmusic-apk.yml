@@ -27,6 +27,7 @@ jobs:
           distribution: microsoft
           java-version: '21'
           cache: gradle
+      - uses: android-actions/setup-android@v3
       - name: Prepare Android SDK
         shell: bash
         run: |
@@ -49,9 +50,16 @@ jobs:
           git -C previous-apk config --local --unset-all http.https://github.com/.extraheader || true
       - name: Set monotonically increasing app version
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          code=$((65 + GITHUB_RUN_NUMBER))
-          release=$((7 + GITHUB_RUN_NUMBER))
+          tags=$(gh release list --limit 100 --json tagName --jq '.[].tagName')
+          latest=$(printf '%s\n' "$tags" | sed -nE 's/^ytmusic-v([0-9]+)(-source)?$/\1/p' | sort -n | tail -1)
+          latest=${latest:-7}
+          latest=$((10#$latest))
+          if [ "$latest" -lt 7 ]; then latest=7; fi
+          release=$((latest + 1))
+          code=$((58 + release))
           sed -i "s/^version-code = .*/version-code = \"$code\"/" gradle/libs.versions.toml
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "release=$release" >> "$GITHUB_OUTPUT"
