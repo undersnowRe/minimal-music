@@ -209,9 +209,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ steps.version.outputs.release }}
+          CACHE_WARMUP: ${{ github.event_name == 'push' && github.event.head_commit.message == 'ci: warm v12 Gradle build cache' }}
         run: |
           tag="ytmusic-v$RELEASE"
           if gh release view "$tag" >/dev/null 2>&1; then
+            if [ "$CACHE_WARMUP" = "true" ] && [ "$RELEASE" = "12" ]; then
+              echo "v12 already published; retain existing release and save build cache."
+              exit 0
+            fi
             echo "::error::Release already exists; refusing to replace an existing APK"
             exit 1
           fi
