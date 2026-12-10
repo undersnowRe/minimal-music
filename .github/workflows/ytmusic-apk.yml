@@ -209,7 +209,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ steps.version.outputs.release }}
-          CACHE_WARMUP: ${{ github.event_name == 'push' && github.event.head_commit.message == 'ci: warm v12 Gradle build cache' }}
+          CACHE_WARMUP: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Warm v12 Gradle build cache' }}
         run: |
           tag="ytmusic-v$RELEASE"
           if gh release view "$tag" >/dev/null 2>&1; then
