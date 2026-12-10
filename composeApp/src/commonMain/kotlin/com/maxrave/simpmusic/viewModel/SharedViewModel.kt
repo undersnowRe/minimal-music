@@ -1860,6 +1860,69 @@ class SharedViewModel(
         }
     }
 
+    data class MusicRendition(val id: String? = null, val counterpart: Track? = null, val loading: Boolean = false)
+    private val _musicRendition = MutableStateFlow(MusicRendition())
+    val musicRendition = _musicRendition.asStateFlow()
+    private val renditionCache = mutableMapOf<String, Track>()
+    private var renditionJob: Job? = null
+    private val _switchingRendition = MutableStateFlow(false)
+    val switchingRendition = _switchingRendition.asStateFlow()
+
+    fun loadMusicRendition(id: String?) {
+        renditionJob?.cancel()
+        _musicRendition.value = MusicRendition(id, id?.let { renditionCache[it] })
+        if (id == null || !id.matches(Regex("[A-Za-z0-9_-]{11}")) || renditionCache.containsKey(id)) return
+        renditionJob = viewModelScope.launch {
+            _musicRendition.value = MusicRendition(id, loading = true)
+            try {
+                val other = kotlinx.coroutines.withTimeoutOrNull(8_000L) { songRepository.getMusicCounterpart(id) }
+                if (_musicRendition.value.id == id) _musicRendition.value = MusicRendition(id, other)
+                if (other != null) renditionCache[id] = other
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (_musicRendition.value.id == id) _musicRendition.value = MusicRendition(id)
+            }
+        }
+    }
+
+    fun selectMusicRendition(video: Boolean) {
+        val player = mediaPlayerHandler.player
+        val current = player.currentMediaItem ?: return
+        if (_switchingRendition.value || castState.value.isRemote) return
+        val id = if (current.mediaId.length > 11) current.mediaId.removePrefix("Video") else current.mediaId
+        val other = _musicRendition.value.takeIf { it.id == id }?.counterpart
+        val target = other?.takeIf {
+            if (video) it.videoType == "MUSIC_VIDEO_TYPE_OMV" else it.videoType == "MUSIC_VIDEO_TYPE_ATV"
+        }
+        if (target == null) {
+            if (current.isVideo()) setVideoDisplay(video)
+            return
+        }
+        val original = nowPlayingState.value?.track?.takeIf { it.videoId == id }
+        val base = target.toGenericMediaItem()
+        val item = base.copy(metadata = base.metadata.copy(description = if (video) com.maxrave.common.MERGING_DATA_TYPE.VIDEO else com.maxrave.common.MERGING_DATA_TYPE.SONG))
+        if (original != null) renditionCache[target.videoId] = original
+        _switchingRendition.value = true
+        viewModelScope.launch {
+            try {
+                // Same settings path already used by the video player.
+                dataStoreManager.setWatchVideoInsteadOfPlayingAudio(video)
+                mediaPlayerHandler.switchCurrentRendition(current.mediaId, target, item) { success ->
+                    viewModelScope.launch {
+                        _switchingRendition.value = false
+                        if (!success) makeToast(getString(Res.string.error))
+                    }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _switchingRendition.value = false
+                throw e
+            } catch (e: Exception) {
+                _switchingRendition.value = false
+            }
+        }
+    }
+
     fun setVideoDisplay(showVideo: Boolean) {
         viewModelScope.launch { dataStoreManager.setWatchVideoInsteadOfPlayingAudio(showVideo) }
     }

@@ -152,6 +152,9 @@ class NowPlayingContentState(
      * at startup is still being rebuilt: the same id the comments sheet uses.
      */
     val videoId: String? = null,
+    val mvAvailable: Boolean = false,
+    val mvLoading: Boolean = false,
+    val mvSwitching: Boolean = false,
 )
 
 /**
@@ -173,6 +176,7 @@ class NowPlayingContentActions(
     val onShowQueue: () -> Unit,
     val onShowInfo: () -> Unit,
     val onSwitchVideoDisplay: () -> Unit,
+    val onSelectRendition: (Boolean) -> Unit = {},
     val onShowAddToPlaylist: () -> Unit,
     /** Opens the comments sheet for the track playing. */
     val onShowComments: () -> Unit,

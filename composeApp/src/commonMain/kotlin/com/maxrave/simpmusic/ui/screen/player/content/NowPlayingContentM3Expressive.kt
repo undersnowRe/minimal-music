@@ -376,14 +376,7 @@ private fun NowPlayingM3ExpressiveLayout(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(
-                            text =
-                                stringResource(
-                                    if (state.screenData.isRadioQueue) Res.string.radio_mix_upper else Res.string.now_playing_upper,
-                                ),
-                            style = typo().bodyMedium,
-                            color = Color.White,
-                        )
+                        MusicRenditionToggle(state, actions)
                         Text(
                             text = state.screenData.playlistName,
                             style = typo().labelMedium,

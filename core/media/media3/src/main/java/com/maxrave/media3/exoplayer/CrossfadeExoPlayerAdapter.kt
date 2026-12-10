@@ -1352,6 +1352,30 @@ internal class CrossfadeExoPlayerAdapter(
         }
     }
 
+    override fun switchCurrentRendition(
+        expectedId: String,
+        item: GenericMediaItem,
+        updateQueue: () -> Boolean,
+        onComplete: (Boolean) -> Unit,
+    ) {
+        coroutineScope.launch {
+            val index = localCurrentMediaItemIndex
+            if (index !in playlist.indices || playlist[index].mediaId != expectedId || !updateQueue()) {
+                onComplete(false)
+                return@launch
+            }
+            val position = currentPosition.coerceAtLeast(0L)
+            val shouldPlay = internalPlayWhenReady
+            playlist[index] = item
+            // The shuffled indices remain valid: no rows were inserted or removed.
+            cancelPrecaching()
+            clearAllPrecacheInternal()
+            notifyTimelineChanged("TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED")
+            loadAndPlayTrackInternal(index, position, shouldPlay)
+            onComplete(true)
+        }
+    }
+
     override fun getMediaItemAt(index: Int): GenericMediaItem? = playlist.getOrNull(index)
 
     override fun getCurrentMediaTimeLine(): List<GenericMediaItem> =

@@ -135,6 +135,8 @@ interface SongRepository {
         fromPlaylist: Boolean = false,
     ): Flow<Pair<ArrayList<Track>?, String?>>
 
+    suspend fun getMusicCounterpart(videoId: String): Track? = null
+
     fun getSongInfo(videoId: String): Flow<SongInfoEntity?>
 
     suspend fun getLikeStatus(videoId: String): Flow<YouTubeLikeStatus>

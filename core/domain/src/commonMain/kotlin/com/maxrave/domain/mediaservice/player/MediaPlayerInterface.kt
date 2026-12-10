@@ -107,6 +107,14 @@ interface MediaPlayerInterface {
         mediaItem: GenericMediaItem,
     )
 
+    /** Replace the current rendition without rebuilding the queue or resetting its position. */
+    fun switchCurrentRendition(
+        expectedId: String,
+        item: GenericMediaItem,
+        updateQueue: () -> Boolean,
+        onComplete: (Boolean) -> Unit,
+    ) { onComplete(false) }
+
     fun getMediaItemAt(index: Int): GenericMediaItem?
 
     fun getCurrentMediaTimeLine(): List<GenericMediaItem>

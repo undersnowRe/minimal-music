@@ -325,6 +325,11 @@ fun NowPlayingContentAppleMusic(
             }
         }
 
+        if (viewState == AppleMusicView.MAIN && state.isExpanded) {
+            MusicRenditionToggle(state, actions, Modifier.align(Alignment.TopCenter)
+                .padding(top = with(localDensity) { WindowInsets.statusBars.getTop(localDensity).toDp() } + 24.dp))
+        }
+
         if (showOutputSheet) {
             AppleMusicOutputSheet(
                 outputs = audioOutputs,

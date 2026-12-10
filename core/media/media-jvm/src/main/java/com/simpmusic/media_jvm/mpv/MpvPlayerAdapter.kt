@@ -124,7 +124,15 @@ class MpvPlayerAdapter(
 
         coroutineScope.launch {
             dataStoreManager.watchVideoInsteadOfPlayingAudio.collect { enabled ->
-                watchVideoEnabled = (enabled == DataStoreManager.TRUE)
+                val showVideo = enabled == DataStoreManager.TRUE
+                if (watchVideoEnabled != showVideo) {
+                    watchVideoEnabled = showVideo
+                    cancelPrecaching()
+                    clearAllPrecacheInternal()
+                    if (currentMediaItem?.isVideo() == true) {
+                        loadAndPlayTrackInternal(currentMediaItemIndex, currentPosition.coerceAtLeast(0L), internalPlayWhenReady)
+                    }
+                }
                 Logger.d(TAG, "Watch video enabled: $watchVideoEnabled")
             }
         }
@@ -889,6 +897,30 @@ class MpvPlayerAdapter(
             } else {
                 triggerPrecachingInternal()
             }
+        }
+    }
+
+    override fun switchCurrentRendition(
+        expectedId: String,
+        item: GenericMediaItem,
+        updateQueue: () -> Boolean,
+        onComplete: (Boolean) -> Unit,
+    ) {
+        coroutineScope.launch {
+            val index = localCurrentMediaItemIndex
+            if (index !in playlist.indices || playlist[index].mediaId != expectedId || !updateQueue()) {
+                onComplete(false)
+                return@launch
+            }
+            val position = currentPosition.coerceAtLeast(0L)
+            val shouldPlay = internalPlayWhenReady
+            playlist[index] = item
+            // The shuffled indices remain valid: no rows were inserted or removed.
+            cancelPrecaching()
+            clearAllPrecacheInternal()
+            notifyTimelineChanged("TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED")
+            loadAndPlayTrackInternal(index, position, shouldPlay)
+            onComplete(true)
         }
     }
 

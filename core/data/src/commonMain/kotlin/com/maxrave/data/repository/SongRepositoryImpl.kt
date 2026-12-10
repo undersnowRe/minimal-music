@@ -516,6 +516,23 @@ internal class SongRepositoryImpl(
             }
         }.flowOn(Dispatchers.IO)
 
+    override suspend fun getMusicCounterpart(videoId: String): Track? = withContext(Dispatchers.IO) {
+        val items = youTube.next(WatchEndpoint(videoId = videoId)).getOrThrow().items
+        // Only use an explicit relationship returned by YouTube, never a title search.
+        items.firstNotNullOfOrNull { item ->
+            val other = item.counterpart ?: return@firstNotNullOfOrNull null
+            val pair = when (videoId) {
+                item.id -> item to other
+                other.id -> other to item
+                else -> return@firstNotNullOfOrNull null
+            }
+            val (source, target) = pair
+            val officialPair = (MusicVideoType.isAudio(source.musicVideoType) && target.musicVideoType == "MUSIC_VIDEO_TYPE_OMV") ||
+                (source.musicVideoType == "MUSIC_VIDEO_TYPE_OMV" && MusicVideoType.isAudio(target.musicVideoType))
+            target.takeIf { officialPair && it.id != videoId && !it.isLive }?.let { listOf(it).toListTrack().firstOrNull() }
+        }
+    }
+
     override fun getSongInfo(videoId: String): Flow<SongInfoEntity?> =
         flow {
             runCatching {

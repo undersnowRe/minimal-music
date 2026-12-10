@@ -1192,4 +1192,6 @@
     <string name="lyrics_translation_same_language">The lyrics are already in the selected language.</string>
     <string name="lyrics_translation_failed">Could not translate. Check translation settings or retry.</string>
     <string name="lyrics_translation_on_device">On-device translation · Google</string>
+    <string name="rendition_audio">Audio</string>
+    <string name="rendition_mv">MV</string>
 </resources>

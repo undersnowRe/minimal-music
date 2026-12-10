@@ -451,6 +451,8 @@ private fun NowPlayingSoundCloudLayout(
                         .fillMaxWidth(LABELS_WIDTH_FRACTION),
             ) {
                 Column(horizontalAlignment = Alignment.Start) {
+                    MusicRenditionToggle(state, actions)
+                    Spacer(Modifier.height(6.dp))
                     SoundCloudLabel(
                         text = state.screenData.nowPlayingTitle,
                         textStyle = typo().titleMedium.copy(fontSize = 16.sp),

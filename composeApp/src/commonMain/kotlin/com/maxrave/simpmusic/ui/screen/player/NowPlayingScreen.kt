@@ -227,6 +227,9 @@ fun NowPlayingScreenContent(
             ?.mediaItem
             ?.let { if (it.isVideo()) it.mediaId.removePrefix(MERGING_DATA_TYPE.VIDEO) else it.mediaId }
             ?.takeIf { it.isNotEmpty() }
+    val musicRendition by sharedViewModel.musicRendition.collectAsStateWithLifecycle()
+    val switchingRendition by sharedViewModel.switchingRendition.collectAsStateWithLifecycle()
+    LaunchedEffect(commentsVideoId) { sharedViewModel.loadMusicRendition(commentsVideoId) }
     // currentOrderIndex() is a plain getter over the player, NOT Compose state, so it is read
     // inside this remember block — whose keys (the queue, and the track now playing) are exactly
     // the two things that can move the player's position. nowPlayingState is published FROM the
@@ -631,7 +634,10 @@ fun NowPlayingScreenContent(
     }
     val state =
         NowPlayingContentState(
-            screenData = screenDataState,
+            screenData = if (screenDataState.isVideo && shouldShowVideo) screenDataState.copy(canvasData = null) else screenDataState,
+            mvAvailable = screenDataState.isVideo || (musicRendition.id == commentsVideoId && musicRendition.counterpart?.videoType == "MUSIC_VIDEO_TYPE_OMV"),
+            mvLoading = musicRendition.id == commentsVideoId && musicRendition.loading,
+            mvSwitching = switchingRendition,
             controllerState = controllerState,
             timelineState = timelineState,
             timelineFlow = sharedViewModel.timeline,
@@ -705,7 +711,8 @@ fun NowPlayingScreenContent(
             onShowMoreSheet = { showSheet = true },
             onShowQueue = { showQueueBottomSheet = true },
             onShowInfo = { showInfoBottomSheet = true },
-            onSwitchVideoDisplay = { sharedViewModel.setVideoDisplay(!shouldShowVideo) },
+            onSwitchVideoDisplay = { sharedViewModel.selectMusicRendition(!(screenDataState.isVideo && shouldShowVideo)) },
+            onSelectRendition = { sharedViewModel.selectMusicRendition(it) },
             onShowAddToPlaylist = { showAddToPlaylistDirectly = true },
             onShowComments = {
                 commentDraft = ""

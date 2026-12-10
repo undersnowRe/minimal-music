@@ -1003,4 +1003,6 @@
     <string name="lyrics_translation_same_language">歌詞はすでに選択した言語です。</string>
     <string name="lyrics_translation_failed">翻訳できませんでした。翻訳設定を確認するか、再試行してください。</string>
     <string name="lyrics_translation_on_device">端末内で翻訳 · Google</string>
+    <string name="rendition_audio">音楽</string>
+    <string name="rendition_mv">MV</string>
 </resources>

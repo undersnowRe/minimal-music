@@ -66,6 +66,21 @@ interface MediaPlayerHandler {
 
     fun playMediaItemInMediaSource(index: Int)
 
+    fun switchCurrentRendition(expectedId: String, track: Track, item: GenericMediaItem, onComplete: (Boolean) -> Unit) {
+        if (castState.value.isRemote) { onComplete(false); return }
+        player.switchCurrentRendition(expectedId, item, updateQueue = {
+            val data = queueData.value?.data
+            val index = currentOrderIndex()
+            if (data == null || index !in data.listTracks.indices || data.listTracks[index].videoId != (if (expectedId.length > 11) expectedId.removePrefix("Video") else expectedId)) {
+                false
+            } else {
+                val updated = data.listTracks.toMutableList().apply { set(index, track) }
+                setQueueData(data.copy(listTracks = updated))
+                true
+            }
+        }, onComplete = onComplete)
+    }
+
     fun currentSongIndex(): Int
 
     // Index of the currently playing item in the current queue data (shuffled or not)
