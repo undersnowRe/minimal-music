@@ -113,13 +113,15 @@ internal class StreamRepositoryImpl(
                 } else {
                     ITAG.MUXED_360P
                 }
-            youTube
-                .player(
-                    videoId,
-                    noLogIn = muxed,
-                    preferredAudioLanguage = dataStoreManager.preferredAudioLanguage.first(),
-                )
-                .onSuccess { data ->
+            val preferredLanguage = dataStoreManager.preferredAudioLanguage.first()
+            var playerResult = youTube.player(videoId, noLogIn = muxed, preferredAudioLanguage = preferredLanguage)
+            if (!isDownloading && !muxed && playerResult.isFailure) {
+                val error = playerResult.exceptionOrNull()
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                Logger.w("Stream", "$videoId: player request failed (${error?.let { it::class.simpleName }}); retrying once")
+                playerResult = youTube.player(videoId, noLogIn = muxed, preferredAudioLanguage = preferredLanguage)
+            }
+            playerResult.onSuccess { data ->
                     val response = data.second
                     val isLive = response.videoDetails?.isLive == true
                     LiveStreamRegistry.recordLiveStatus(videoId, isLive)
@@ -170,19 +172,22 @@ internal class StreamRepositoryImpl(
                             ?: formatList.find { !it.isAudio && it.url.isNullOrEmpty().not() }
                     val audioTwinItag = ITAG.highQualityTwinOf(itag)
                     val audioFormat =
-                        formatList.find { it.itag == itag } ?: if (audioTwinItag != null) {
-                            formatList.find { it.itag == audioTwinItag }
-                        } else {
-                            formatList.find { it.isAudio && it.url.isNullOrEmpty().not() }
-                        }
+                        formatList.find { it.itag == itag && it.isAudio }
+                            ?: audioTwinItag?.let { twin -> formatList.find { it.itag == twin && it.isAudio } }
+                            ?: formatList.filter { it.isAudio }.maxByOrNull { it.bitrate ?: 0 }
                     var format =
                         if (isVideo) {
                             videoFormat
                         } else {
                             audioFormat
                         }
-                    if (format == null) {
+                    if (format == null && (isVideo || muxed)) {
                         format = formatList.lastOrNull { it.url.isNullOrEmpty().not() }
+                    }
+                    if (format == null && !muxed) {
+                        Logger.e("Stream", "$videoId: no compatible ${if (isVideo) "video" else "audio"} format; available itags=${formatList.map { it.itag }}")
+                        emit(null)
+                        return@onSuccess
                     }
                     if (muxed) {
                         format = formatList
@@ -263,7 +268,7 @@ internal class StreamRepositoryImpl(
                                     ?.audioConfig
                                     ?.loudnessDb
                                     ?.toFloat(),
-                            lengthSeconds = response.videoDetails?.lengthSeconds?.toInt(),
+                            lengthSeconds = response.videoDetails?.lengthSeconds?.toIntOrNull(),
                             playbackTrackingVideostatsPlaybackUrl =
                                 response.playbackTracking?.videostatsPlaybackUrl?.baseUrl?.replace(
                                     "https://s.youtube.com",
@@ -318,8 +323,8 @@ internal class StreamRepositoryImpl(
                         )
                     }
                 }.onFailure {
-                    it.printStackTrace()
-                    Logger.e("Stream", "Error: ${it.message}")
+                    if (it is kotlinx.coroutines.CancellationException) throw it
+                    Logger.e("Stream", "$videoId: player resolution failed (${it::class.simpleName})")
                     emit(null)
                 }
         }.flowOn(Dispatchers.IO)
