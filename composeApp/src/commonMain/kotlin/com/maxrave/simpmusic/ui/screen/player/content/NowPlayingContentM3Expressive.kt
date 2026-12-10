@@ -755,7 +755,7 @@ internal fun ExpressiveTrackInfoRow(
                     )
                 }
                 Text(
-                    text = state.screenData.artistName,
+                    text = listOfNotNull(state.screenData.artistName, state.audioQualityLabel).joinToString(" · "),
                     style = typo().bodyMedium,
                     color = state.secondaryTextColor(),
                     maxLines = 1,

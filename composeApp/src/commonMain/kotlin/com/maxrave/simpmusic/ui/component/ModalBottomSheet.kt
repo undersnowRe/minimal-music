@@ -734,7 +734,7 @@ fun InfoPlayerBottomSheet(
                         color = rememberSurfaceDarkColors().content,
                     )
                     Text(
-                        text = format?.bitrate?.toString() ?: stringResource(Res.string.unknown),
+                        text = format?.bitrate?.takeIf { it > 0 }?.let { "$it bps" } ?: stringResource(Res.string.unknown),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
@@ -746,6 +746,20 @@ fun InfoPlayerBottomSheet(
                                 .padding(horizontal = 10.dp),
                         style = typo().bodyMedium,
                         maxLines = 1,
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        text = "Sample rate (kHz)",
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                        textAlign = TextAlign.Center,
+                        style = typo().labelMedium,
+                        color = rememberSurfaceDarkColors().content,
+                    )
+                    Text(
+                        text = format?.sampleRate?.takeIf { it > 0 }?.let { "${it / 1000.0} kHz" }
+                            ?: stringResource(Res.string.unknown),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                        style = typo().bodyMedium,
                         textAlign = TextAlign.Center,
                     )
                     Text(

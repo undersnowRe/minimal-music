@@ -285,6 +285,9 @@ class MpvPlayer private constructor(
             // VLC "--network-caching=10000" / ":network-caching=15000".
             option("cache", "yes")
             option("cache-secs", networkCacheSeconds.toString())
+            if (!liveStream) {
+                option("cache-pause-initial", "no")
+            }
 
             // cache-secs alone is only a target; the hard ceiling is demuxer-max-bytes, whose
             // default is 150 MB forward plus a back-buffer. Two handles exist at once during a

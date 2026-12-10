@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 internal class StreamRepositoryImpl(
     private val localDataSource: LocalDataSource,
@@ -226,16 +227,17 @@ internal class StreamRepositoryImpl(
                                 .replace(".", " ")
                                 .replace("  ", " ")
                         Logger.d("Stream", "Search Tidal metadata for: $q")
-                        youTube
-                            .searchTidalMetadata(q, durationSecond)
-                            .onSuccess { metadata ->
-                                Logger.d("Stream", "Tidal metadata: $metadata")
-                                tidalBpm = metadata.bpm
-                                tidalMusicKey = metadata.musicKey
-                                tidalKeyScale = metadata.keyScale
-                            }.onFailure {
-                                Logger.e("Stream", "Tidal metadata error: ${it.message}", it)
-                            }
+                        withTimeoutOrNull(750L) {
+                            youTube.searchTidalMetadata(q, durationSecond)
+                                .onSuccess { metadata ->
+                                    Logger.d("Stream", "Tidal metadata: $metadata")
+                                    tidalBpm = metadata.bpm
+                                    tidalMusicKey = metadata.musicKey
+                                    tidalKeyScale = metadata.keyScale
+                                }.onFailure {
+                                    Logger.e("Stream", "Tidal metadata error: ${it.message}", it)
+                                }
+                        }
                     }
                     insertNewFormat(
                         NewFormatEntity(

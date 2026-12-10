@@ -1735,7 +1735,7 @@ fun NowPlayingContentSpotify(
                                         key = state.screenData.artistName,
                                     ) {
                                         Text(
-                                            text = state.screenData.artistName,
+                                            text = listOfNotNull(state.screenData.artistName, state.audioQualityLabel).joinToString(" · "),
                                             style = typo().bodySmall,
                                             maxLines = 1,
                                             modifier =
@@ -1901,7 +1901,7 @@ internal fun NowPlayingTrackInfoRow(
                 }
                 item(state.screenData.artistName) {
                     Text(
-                        text = state.screenData.artistName,
+                        text = listOfNotNull(state.screenData.artistName, state.audioQualityLabel).joinToString(" · "),
                         style = typo().bodyMedium,
                         color = state.secondaryTextColor(),
                         maxLines = 1,

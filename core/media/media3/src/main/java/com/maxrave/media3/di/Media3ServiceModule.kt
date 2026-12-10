@@ -575,8 +575,8 @@ private fun provideLoadControl(): LoadControl =
     DefaultLoadControl
         .Builder()
         .setBufferDurationsMs(
-            DEFAULT_MIN_BUFFER_MS * 4,
-            DEFAULT_MAX_BUFFER_MS * 4,
+            DEFAULT_MIN_BUFFER_MS,
+            DEFAULT_MAX_BUFFER_MS,
             // bufferForPlaybackMs=
             0,
             // bufferForPlaybackAfterRebufferMs=
