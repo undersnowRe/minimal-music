@@ -64,7 +64,10 @@ jobs:
         with:
           distribution: microsoft
           java-version: '21'
-          cache: gradle
+      # Persist dependency, transform and task-output caches between releases.
+      - uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
+        with:
+          cache-read-only: false
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
@@ -134,8 +137,8 @@ jobs:
       - name: Build FOSS debug APK
         run: |
           chmod +x gradlew
-          ./gradlew exportLibraryDefinitions -PisFullBuild=false --no-configuration-cache
-          ./gradlew :androidApp:assembleDebug -PisFullBuild=false --no-configuration-cache --console=plain
+          ./gradlew exportLibraryDefinitions -PisFullBuild=false --build-cache --parallel --max-workers=2 --no-configuration-cache --console=plain
+          ./gradlew :androidApp:assembleDebug -PisFullBuild=false --build-cache --parallel --max-workers=2 --no-configuration-cache --console=plain
       - name: Sign and verify upgrade compatibility
         env:
           KEY_B64: ${{ secrets.BASE_64_SIGNING_KEY }}
