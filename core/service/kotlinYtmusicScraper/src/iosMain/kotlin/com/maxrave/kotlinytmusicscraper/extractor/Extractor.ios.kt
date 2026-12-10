@@ -9,7 +9,7 @@ actual class Extractor {
 
     actual fun logIn(cookie: String?) {}
 
-    actual fun newPipePlayer(videoId: String): List<Pair<Int, String>> = emptyList()
+    actual fun newPipePlayer(videoId: String, preferAlternate: Boolean): List<Pair<Int, String>> = emptyList()
 
     actual fun liveHlsUrl(videoId: String): String? = null
 

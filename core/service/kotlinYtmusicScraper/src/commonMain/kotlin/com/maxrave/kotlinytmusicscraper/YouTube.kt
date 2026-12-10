@@ -1449,6 +1449,7 @@ class YouTube {
         videoId: String,
         tempRes: PlayerResponse,
         preferredAudioLanguage: String? = null,
+        preferAlternate: Boolean = false,
     ): PlayerResponse? {
         var decodedSigResponse: PlayerResponse?
         var sigResponse: PlayerResponse?
@@ -1458,7 +1459,7 @@ class YouTube {
         } else {
             sigResponse = tempRes
         }
-        val streamsList = ytMusic.getNewPipePlayer(videoId).orderByAudioTrack(preferredAudioLanguage)
+        val streamsList = ytMusic.getNewPipePlayer(videoId, preferAlternate).orderByAudioTrack(preferredAudioLanguage)
         // Preserve direct HTTPS URLs actually provided by the authenticated, OK player response.
         // Never add an itag absent from that response.
 
@@ -1600,6 +1601,7 @@ class YouTube {
         playlistId: String? = null,
         noLogIn: Boolean = false,
         preferredAudioLanguage: String? = null,
+        preferAlternate: Boolean = false,
     ): Result<Triple<String?, PlayerResponse, MediaType>> =
         runCatching {
             val cpn =
@@ -1698,7 +1700,7 @@ class YouTube {
                 return@runCatching Triple(cpn, tempRes.asLiveStream(liveHlsUrl), MediaType.Video)
             }
 
-            val response = newPipePlayer(videoId, tempRes, preferredAudioLanguage)
+            val response = newPipePlayer(videoId, tempRes, preferredAudioLanguage, preferAlternate)
             if (response != null) {
                 decodedSigResponse = response
                 Logger.d(TAG, "YouTube Player found URL")

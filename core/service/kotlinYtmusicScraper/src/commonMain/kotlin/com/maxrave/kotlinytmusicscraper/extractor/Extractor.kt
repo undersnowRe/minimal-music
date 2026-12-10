@@ -15,7 +15,7 @@ expect class Extractor() {
         track: SongItem,
     ): DownloadProgress
 
-    fun newPipePlayer(videoId: String): List<Pair<Int, String>>
+    fun newPipePlayer(videoId: String, preferAlternate: Boolean = false): List<Pair<Int, String>>
 
     /**
      * The HLS playlist of a video that is broadcasting live right now, or null when no extractor

@@ -53,6 +53,7 @@ import io.ktor.client.request.header
 import io.ktor.client.request.headers
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
+import io.ktor.client.request.prepareGet
 import io.ktor.client.request.prepareRequest
 import io.ktor.client.request.forms.submitForm
 import io.ktor.client.request.setBody
@@ -280,7 +281,7 @@ class Ytmusic {
             "SAPISIDHASH ${currentTime}_$sapisidHash"
         }
 
-    fun getNewPipePlayer(videoId: String): List<Pair<Int, String>> = extractor.newPipePlayer(videoId)
+    fun getNewPipePlayer(videoId: String, preferAlternate: Boolean = false): List<Pair<Int, String>> = extractor.newPipePlayer(videoId, preferAlternate)
 
     fun getLiveHlsUrl(videoId: String): String? = extractor.liveHlsUrl(videoId)
 
@@ -1383,15 +1384,15 @@ class Ytmusic {
     suspend fun is403Url(url: String): Boolean {
         fun rejected(status: Int) = status in listOf(401, 403, 404, 410, 429)
         return try {
-            rejected(httpClient.head(url).status.value)
+            httpClient.prepareGet(url) { header(HttpHeaders.Range, "bytes=0-0") }.execute { rejected(it.status.value) }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: ClientRequestException) {
             val status = e.response.status.value
-            Logger.w(TAG, "Stream HEAD status=$status")
+            Logger.w(TAG, "Stream range probe status=$status")
             rejected(status)
         } catch (e: Exception) {
-            Logger.w(TAG, "Stream HEAD inconclusive: ${e::class.simpleName}")
+            Logger.w(TAG, "Stream range probe inconclusive: ${e::class.simpleName}")
             false
         }
     }

@@ -29,11 +29,20 @@ actual class Extractor {
         ServiceList.YouTube.tokens = ""
     }
 
-    actual fun newPipePlayer(videoId: String): List<Pair<Int, String>> {
+    actual fun newPipePlayer(videoId: String, preferAlternate: Boolean): List<Pair<Int, String>> {
+        // A URL can be structurally valid yet rejected by the CDN. Invalidate the local
+        // player table and prefer the independent on-device extractor for a recovery attempt.
+        if (preferAlternate) {
+            runCatching { faradayDecoder.invalidate() }
+                .onFailure { Logger.w(TAG, "Local decoder cache invalidation failed: ${it::class.simpleName}") }
+            val alternate = braveStreams(videoId)
+            if (alternate.isNotEmpty()) return alternate
+        }
+
         YoutubeApiDecoder.setLocalDecoder(faradayDecoder)
         pipePipeStreams(videoId, LOCAL_TIER)?.let { return it }
 
-        return braveStreams(videoId)
+        return if (preferAlternate) emptyList() else braveStreams(videoId)
     }
 
     actual fun liveHlsUrl(videoId: String): String? {
