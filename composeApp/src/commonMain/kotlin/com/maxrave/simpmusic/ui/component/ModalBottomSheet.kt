@@ -151,6 +151,9 @@ import com.maxrave.domain.utils.connectArtists
 import com.maxrave.domain.utils.toListName
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.expect.copyToClipboard
+import com.maxrave.simpmusic.Platform
+import com.maxrave.simpmusic.getPlatform
+import com.maxrave.simpmusic.expect.openOfficialMusic
 import com.maxrave.simpmusic.expect.shareUrl
 import com.maxrave.simpmusic.expect.ui.LocalAppBackdrop
 import com.maxrave.simpmusic.expect.ui.LocalAppWindowHeight
@@ -302,6 +305,7 @@ import simpmusic.composeapp.generated.resources.scale
 import simpmusic.composeapp.generated.resources.search
 import simpmusic.composeapp.generated.resources.set
 import simpmusic.composeapp.generated.resources.share
+import simpmusic.composeapp.generated.resources.official_web_playback
 import simpmusic.composeapp.generated.resources.share_url
 import simpmusic.composeapp.generated.resources.simpmusic_lyrics
 import simpmusic.composeapp.generated.resources.sleep_minutes
@@ -1954,6 +1958,11 @@ fun NowPlayingBottomSheet(
                             ) {
                                 changePlaybackSpeedPitch = true
                             }
+                        }
+                    }
+                    if (getPlatform() == Platform.Android && Regex("[A-Za-z0-9_-]{11}").matches(uiState.songUIState.videoId)) {
+                        ActionButton(icon = SimpIcons.PlayCircle, text = Res.string.official_web_playback) {
+                            if (openOfficialMusic(uiState.songUIState.videoId)) hideModalBottomSheet()
                         }
                     }
                     ActionButton(

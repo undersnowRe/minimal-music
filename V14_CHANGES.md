@@ -1,0 +1,5 @@
+# v14 — 2.7.7 / versionCode 72
+
+Reference: ytmdesktop/ytmdesktop development 76c2f49e5a0f6784f6535ee41ad35864763b7dbb, especially the WebContentsView and ytmviewmanager. YTMD loads the actual YouTube Music website rather than extracting stream URLs.
+
+Android adds a foreground Official Web Mode to the track action sheet. It pauses native playback and opens the selected video on music.youtube.com in the Android system WebView. The official website owns network requests and playback; no cookie copying or native stream extraction in this mode. Home, reload, and return controls are available. Native playback and its queue remain available separately. No ad, Premium or regional restrictions are bypassed. Login, DRM, playback, and site compatibility depend on Android WebView and YouTube. No native MediaSession, background playback, download, or native queue synchronization is implemented for the web mode. No device playback verification yet. The Gradle cache and signing settings are preserved.

@@ -204,6 +204,11 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name="com.maxrave.simpmusic.web.OfficialMusicActivity"
+            android:exported="false"
+            android:enableOnBackInvokedCallback="false" />
+
         <!-- Selectable app icons (Settings > App icon): exactly one alias is enabled and it is the launcher
              entry; the app switches them with PackageManager.setComponentEnabledSetting. These names can
              never change after a release, or an installed copy is left pointing at a component that is gone.
