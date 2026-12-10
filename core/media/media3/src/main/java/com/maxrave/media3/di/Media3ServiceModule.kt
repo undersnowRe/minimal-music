@@ -331,9 +331,9 @@ private fun provideResolvingDataSourceFactory(
                 streamRepository.getNewFormat(id).lastOrNull()?.let {
                     val videoUrl = it.videoUrl
                     if (videoUrl != null && it.expiredTime > now()) {
-                        Logger.d("Stream", videoUrl)
                         Logger.d("Stream", "Video from format")
-                        val is403Url = streamRepository.is403Url(videoUrl).firstOrNull() != false
+                        val is403Url = dataSpec.position == 0L &&
+                            kotlinx.coroutines.withTimeoutOrNull(2000L) { streamRepository.is403Url(videoUrl).firstOrNull() } == true
                         Logger.d("Stream", "is 403 $is403Url")
                         if (!is403Url) {
                             dataSpecReturn = dataSpec.withUri(videoUrl.toUri()).subrange(dataSpec.uriPositionOffset, chunkLength)
@@ -350,7 +350,6 @@ private fun provideResolvingDataSourceFactory(
                         isVideo = true,
                     ).lastOrNull()
                     ?.let {
-                        Logger.d("Stream", it)
                         Logger.d("Stream", "Video")
                         dataSpecReturn = dataSpec.withUri(it.toUri()).subrange(dataSpec.uriPositionOffset, chunkLength)
                         resolved = true
@@ -359,9 +358,9 @@ private fun provideResolvingDataSourceFactory(
                 streamRepository.getNewFormat(mediaId).lastOrNull()?.let {
                     val audioUrl = it.audioUrl
                     if (audioUrl != null && it.expiredTime > now()) {
-                        Logger.d("Stream", audioUrl)
                         Logger.d("Stream", "Audio from format")
-                        val is403Url = streamRepository.is403Url(audioUrl).firstOrNull() != false
+                        val is403Url = dataSpec.position == 0L &&
+                            kotlinx.coroutines.withTimeoutOrNull(2000L) { streamRepository.is403Url(audioUrl).firstOrNull() } == true
                         Logger.d("Stream", "is 403 $is403Url")
                         if (!is403Url) {
                             dataSpecReturn = dataSpec.withUri(audioUrl.toUri()).subrange(dataSpec.uriPositionOffset, chunkLength)
@@ -378,7 +377,6 @@ private fun provideResolvingDataSourceFactory(
                         isVideo = false,
                     ).lastOrNull()
                     ?.let {
-                        Logger.d("Stream", it)
                         Logger.d("Stream", "Audio")
                         dataSpecReturn = dataSpec.withUri(it.toUri()).subrange(dataSpec.uriPositionOffset, chunkLength)
                         resolved = true

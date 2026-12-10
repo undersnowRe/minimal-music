@@ -3471,6 +3471,8 @@ internal class CrossfadeExoPlayerAdapter(
     private fun PlaybackException.isRetryableSourceError(): Boolean =
         errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED ||
             errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ||
+            errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
+            errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ||
             errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND
 
     private fun clearPrecacheExceptCurrentInternal() {

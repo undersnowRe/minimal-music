@@ -1378,12 +1378,21 @@ class Ytmusic {
         onComplete(isSuccess, lastException)
     }
 
+    // HEAD can be unsupported or temporarily fail even when a ranged GET would play.
+    // Only definite rejection invalidates a candidate; never swallow cancellation.
     suspend fun is403Url(url: String): Boolean {
+        fun rejected(status: Int) = status in listOf(401, 403, 404, 410, 429)
         return try {
-            return httpClient.head(url).status.value in 400..499
+            rejected(httpClient.head(url).status.value)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: ClientRequestException) {
+            val status = e.response.status.value
+            Logger.w(TAG, "Stream HEAD status=$status")
+            rejected(status)
         } catch (e: Exception) {
-            e.printStackTrace()
-            true
+            Logger.w(TAG, "Stream HEAD inconclusive: ${e::class.simpleName}")
+            false
         }
     }
 

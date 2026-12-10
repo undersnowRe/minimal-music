@@ -1450,7 +1450,6 @@ class YouTube {
         tempRes: PlayerResponse,
         preferredAudioLanguage: String? = null,
     ): PlayerResponse? {
-        val listUrlSig = mutableListOf<String>()
         var decodedSigResponse: PlayerResponse?
         var sigResponse: PlayerResponse?
         Logger.d(TAG, "YouTube TempRes ${tempRes.playabilityStatus}")
@@ -1460,7 +1459,8 @@ class YouTube {
             sigResponse = tempRes
         }
         val streamsList = ytMusic.getNewPipePlayer(videoId).orderByAudioTrack(preferredAudioLanguage)
-        if (streamsList.isEmpty()) return null
+        // Preserve direct HTTPS URLs actually provided by the authenticated, OK player response.
+        // Never add an itag absent from that response.
 
         decodedSigResponse =
             sigResponse.copy(
@@ -1468,7 +1468,7 @@ class YouTube {
                     sigResponse.streamingData?.copy(
                         formats =
                             sigResponse.streamingData.formats?.map { format ->
-                                val url = streamsList.find { it.first == format.itag }?.second
+                                val url = streamsList.find { it.first == format.itag }?.second ?: format.url?.takeIf { it.startsWith("https://") }
                                 format.copy(
                                     url = url,
                                     contentLength = url?.let(::contentLengthOf) ?: format.contentLength,
@@ -1476,13 +1476,13 @@ class YouTube {
                             },
                         adaptiveFormats =
                             sigResponse.streamingData.adaptiveFormats.map { adaptiveFormats ->
-                                val url = streamsList.find { it.first == adaptiveFormats.itag }?.second
+                                val url = streamsList.find { it.first == adaptiveFormats.itag }?.second ?: adaptiveFormats.url?.takeIf { it.startsWith("https://") }
                                 adaptiveFormats.copy(
                                     url = url,
                                     contentLength = url?.let(::contentLengthOf) ?: adaptiveFormats.contentLength,
                                 )
                             },
-                        hlsManifestUrl = streamsList.firstOrNull { it.first == 96 }?.second,
+                        hlsManifestUrl = streamsList.firstOrNull { it.first == 96 }?.second ?: sigResponse.streamingData.hlsManifestUrl,
                     ),
             )
         decodedSigResponse =
@@ -1524,31 +1524,12 @@ class YouTube {
                             },
                     ),
             )
-        listUrlSig.addAll(
-            (
-                decodedSigResponse
-                    .streamingData
-                    ?.adaptiveFormats
-                    ?.mapNotNull { it.url }
-                    ?.toMutableList() ?: mutableListOf()
-            ).apply {
-                decodedSigResponse
-                    .streamingData
-                    ?.formats
-                    ?.mapNotNull { it.url }
-                    ?.let { addAll(it) }
-            },
-        )
-        listUrlSig.forEach {
-            Logger.d(TAG, "YouTube NewPipe URL $it")
-        }
-        val randomUrl = listUrlSig.randomOrNull() ?: return null
-        if (listUrlSig.isNotEmpty() && !is403Url(randomUrl)) {
-            Logger.d(TAG, "YouTube NewPipe Found URL $randomUrl")
-            return decodedSigResponse
-        } else {
-            Logger.d(TAG, "YouTube NewPipe No URL Found")
-            return null
+        val formats = decodedSigResponse.streamingData
+        val available = formats?.adaptiveFormats.orEmpty() + formats?.formats.orEmpty()
+        Logger.d(TAG, "YouTube stream candidates for $videoId: ${available.filter { !it.url.isNullOrBlank() }.map { it.itag }}")
+        return decodedSigResponse.takeIf {
+            available.any { format -> !format.url.isNullOrBlank() } ||
+                !formats?.hlsManifestUrl.isNullOrBlank()
         }
     }
 

@@ -90,16 +90,10 @@ actual class Extractor {
                 streamsList.mapNotNull {
                     (it.itagItem?.id ?: return@mapNotNull null) to it.content
                 }
-            if (!pipeResult.hasRequiredItags()) {
-                Logger.d(TAG, "PipePipe[$tier] missing required itags for $videoId (got=${pipeResult.map { it.first }})")
-                return null
-            }
-            if (!pipeResult.headCheckRandomStream()) {
-                Logger.d(TAG, "PipePipe[$tier] stream URL HEAD check failed (non 2xx) for $videoId")
-                // A rejected URL is the one symptom of a stale player table: the signature is
-                // well-formed and still wrong, so nothing threw on the way here. Only the on-device
-                // table can go stale, so only that tier is worth invalidating.
-                if (tier == LOCAL_TIER) faradayDecoder.invalidate()
+            // Do not discard all streams merely because one quality is missing or an unrelated
+            // URL fails a HEAD request. Validate the selected audio URL in StreamRepository.
+            if (streamInfo.audioStreams.none { it.content.startsWith("https://") } || pipeResult.isEmpty()) {
+                Logger.d(TAG, "PipePipe[$tier] no usable audio candidates for $videoId")
                 return null
             }
             val label = if (tier == LOCAL_TIER) faradayDecoder.lastOutcomeLabel else tier

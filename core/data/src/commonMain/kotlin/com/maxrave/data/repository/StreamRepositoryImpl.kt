@@ -57,7 +57,7 @@ internal class StreamRepositoryImpl(
                         val response = triple.second
                         localDataSource.updateNewFormat(
                             oldFormat.copy(
-                                expiredTime = now().plusSeconds(response.streamingData?.expiresInSeconds?.toLong() ?: 0L),
+                                // Tracking refresh must not extend the validity of an old media URL.
                                 playbackTrackingVideostatsPlaybackUrl =
                                     response.playbackTracking?.videostatsPlaybackUrl?.baseUrl?.replace(
                                         "https://s.youtube.com",
@@ -171,10 +171,25 @@ internal class StreamRepositoryImpl(
                             ?: formatList.find { it.itag == ITAG.VIDEO_360P }
                             ?: formatList.find { !it.isAudio && it.url.isNullOrEmpty().not() }
                     val audioTwinItag = ITAG.highQualityTwinOf(itag)
-                    val audioFormat =
-                        formatList.find { it.itag == itag && it.isAudio }
-                            ?: audioTwinItag?.let { twin -> formatList.find { it.itag == twin && it.isAudio } }
-                            ?: formatList.filter { it.isAudio }.maxByOrNull { it.bitrate ?: 0 }
+                    val audioCandidates =
+                        (listOfNotNull(
+                            formatList.find { it.itag == itag && it.isAudio },
+                            audioTwinItag?.let { twin -> formatList.find { it.itag == twin && it.isAudio } },
+                        ) + formatList.filter { it.isAudio }.sortedByDescending { it.bitrate })
+                            .distinctBy { it.itag }
+                    var audioFormat = audioCandidates.firstOrNull()
+                    if (!isVideo && !muxed && !isDownloading) {
+                        audioFormat = null
+                        for (candidate in audioCandidates.take(3)) {
+                            val url = candidate.url ?: continue
+                            val rejected = withTimeoutOrNull(2000L) { youTube.is403Url(url) }
+                            Logger.d("Stream", "$videoId: requested itag=$itag, candidate=${candidate.itag}, bitrate=${candidate.bitrate}, HEAD=${rejected?.let { if (it) "rejected" else "not rejected" } ?: "timeout"}")
+                            if (rejected != true) {
+                                audioFormat = candidate
+                                break
+                            }
+                        }
+                    }
                     var format =
                         if (isVideo) {
                             videoFormat

@@ -123,14 +123,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tags=$(gh release list --limit 100 --json tagName --jq '.[].tagName')
-          latest=$(printf '%s\n' "$tags" | sed -nE 's/^ytmusic-v([0-9]+)(-source)?$/\1/p' | sort -n | tail -1)
-          latest=${latest:-7}
-          latest=$((10#$latest))
-          if [ "$latest" -lt 7 ]; then latest=7; fi
-          release=$((latest + 1))
-          code=$((58 + release))
-          sed -i "s/^version-code = .*/version-code = \"$code\"/" gradle/libs.versions.toml
+          # Source-controlled version is authoritative, even if Release publication was denied.
+          code=$(sed -nE 's/^version-code = "([0-9]+)"$/\1/p' gradle/libs.versions.toml)
+          test -n "$code"
+          test "$code" -gt 65
+          release=$((code - 58))
+          echo "Building v$release with versionCode=$code"
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "release=$release" >> "$GITHUB_OUTPUT"
       - name: Build FOSS debug APK
