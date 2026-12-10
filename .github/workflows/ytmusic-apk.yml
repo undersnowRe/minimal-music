@@ -10,12 +10,29 @@ permissions:
   contents: write
 
 concurrency:
-  group: ytmusic-apk-release
+  group: ${{ github.event.head_commit.message == 'Create v09 source tag only' && 'ytmusic-source-tag' || 'ytmusic-apk-release' }}
   cancel-in-progress: false
 
 jobs:
+  source-tag:
+    if: github.event_name == 'push' && github.event.head_commit.message == 'Create v09 source tag only'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create immutable v09 source tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=ytmusic-v09-source
+          target=617804a8b393d9b9084b347af41267573e95bc02
+          if existing=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha' 2>/dev/null); then
+            test "$existing" = "$target"
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$target"
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')" = "$target"
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event.head_commit.message != 'Create v09 source tag only'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
