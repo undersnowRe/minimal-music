@@ -140,8 +140,30 @@ jobs:
           tools="$ANDROID_HOME/build-tools/36.0.0"
           signer="$tools/apksigner"
           aapt="$tools/aapt"
-          mapfile -t apks < <(find androidApp/build/outputs/apk/debug -name '*.apk' -type f)
-          test "${#apks[@]}" -eq 1
+          old_package=$("$aapt" dump badging previous-apk/ytmusic-v07.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          test -n "$old_package"
+          candidates=()
+          universal=()
+          while IFS= read -r -d '' apk; do
+            echo "APK candidate: $apk"
+            badging=$("$aapt" dump badging "$apk") || continue
+            pkg=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<< "$badging")
+            code=$(sed -n "s/^package: .*versionCode='\([^']*\)'.*/\1/p" <<< "$badging")
+            echo "Package=$pkg versionCode=$code"
+            if [ "$pkg" = "$old_package" ] && [ "$code" = "$VERSION_CODE" ]; then
+              candidates+=("$apk")
+              if [[ "$apk" == *universal* ]]; then universal+=("$apk"); fi
+            fi
+          done < <(find androidApp/build/outputs -type f -name '*.apk' -print0)
+          if [ "${#universal[@]}" -eq 1 ]; then
+            apks=("${universal[0]}")
+          elif [ "${#candidates[@]}" -eq 1 ]; then
+            apks=("${candidates[0]}")
+          else
+            echo "::error::Expected one compatible APK or one universal APK; found ${#candidates[@]} compatible and ${#universal[@]} universal"
+            exit 1
+          fi
+          echo "Selected APK: ${apks[0]}"
           mkdir -p dist
           output="dist/ytmusic-v$RELEASE.apk"
           "$signer" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out "$output" "${apks[0]}"
