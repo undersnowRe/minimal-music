@@ -109,6 +109,12 @@ private fun isMusicHomeRedirect(url: String): Boolean {
     }
 }
 
+private fun hasYouTubeSessionCookie(cookie: String): Boolean =
+    cookie.split(';').any { part ->
+        val name = part.substringBefore('=').trim()
+        name == "SAPISID" || name == "__Secure-3PAPISID"
+    }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
@@ -250,16 +256,19 @@ fun LoginScreen(
                     },
                     clearCookies = true,
                 ) { url ->
-                    if (!devLoginSheet && isMusicHomeRedirect(url)) {
+                    val manager = createWebViewCookieManager()
+                    val currentCookie = manager.getCookie(Config.YOUTUBE_MUSIC_MAIN_URL)
+                    val authenticatedMusicPage =
+                        url.substringBefore('#').substringBefore('?').startsWith("https://music.youtube.com") &&
+                            hasYouTubeSessionCookie(currentCookie)
+                    if (!devLoginSheet && (isMusicHomeRedirect(url) || authenticatedMusicPage)) {
                         completeLogin {
-                            val manager = createWebViewCookieManager()
-                            val initial = manager.getCookie(Config.YOUTUBE_MUSIC_MAIN_URL)
-                            var success = settingsViewModel.addAccount(initial)
+                            var success = settingsViewModel.addAccount(currentCookie)
                             if (!success) {
                                 // A redirect can finish before the WebView commits its cookies.
                                 delay(750)
                                 val updated = manager.getCookie(Config.YOUTUBE_MUSIC_MAIN_URL)
-                                success = updated != initial && settingsViewModel.addAccount(updated)
+                                success = updated.isNotBlank() && settingsViewModel.addAccount(updated)
                             }
                             if (success) manager.removeAllCookies()
                             success
