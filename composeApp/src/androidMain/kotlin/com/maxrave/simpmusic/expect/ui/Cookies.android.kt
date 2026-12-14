@@ -186,7 +186,9 @@ private fun ManagedWebView(configure: WebView.(onRendererGone: () -> Unit) -> Un
     var startupFailed by remember { mutableStateOf(false) }
     var rendererGone by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
+    var attempt by remember { mutableStateOf(0) }
+    LaunchedEffect(attempt) {
+        val generation = attempt
         // startUpWebView runs its tasks on this executor with no try/catch of its own: on a device
         // without a usable WebView the provider load throws, which would crash the process from an
         // IO worker. Catch it here instead.
@@ -197,7 +199,7 @@ private fun ManagedWebView(configure: WebView.(onRendererGone: () -> Unit) -> Un
                         task.run()
                     } catch (e: Throwable) {
                         Logger.e("PlatformWebView", "WebView startup threw", e)
-                        startupFailed = true
+                        if (generation == attempt) startupFailed = true
                     }
                 }
             }
@@ -207,22 +209,26 @@ private fun ManagedWebView(configure: WebView.(onRendererGone: () -> Unit) -> Un
             object : WebViewOutcomeReceiver<WebViewStartUpResult, WebViewStartupException> {
                 // Both callbacks arrive on the UI thread.
                 override fun onResult(result: WebViewStartUpResult) {
-                    ready = true
+                    if (generation == attempt) ready = true
                 }
 
                 // After a reported failure any WebView call may throw or crash natively, so none is made.
                 override fun onError(error: WebViewStartupException) {
                     Logger.e("PlatformWebView", "WebView startup failed", error)
-                    startupFailed = true
+                    if (generation == attempt) startupFailed = true
                 }
             },
         )
+        kotlinx.coroutines.delay(20_000L)
+        if (!ready) startupFailed = true
     }
 
     when {
         startupFailed -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(unavailable)
+                Button(onClick = { attempt++; ready = false; startupFailed = false }) {
+                    Text(stringResource(Res.string.retry))
+                }
             }
         }
 

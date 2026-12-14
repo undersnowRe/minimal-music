@@ -152,11 +152,19 @@ fun LoginScreen(
         if (completingLogin) return
         completingLogin = true
         coroutineScope.launch {
-            if (validate()) {
+            val success = try {
+                kotlinx.coroutines.withTimeoutOrNull(30_000L) { validate() } == true
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
+            } finally {
+                completingLogin = false
+            }
+            if (success) {
                 viewModel.makeToast(getString(Res.string.login_success))
                 navController.navigateUp()
             } else {
-                completingLogin = false
                 viewModel.makeToast(getString(Res.string.login_failed))
             }
         }
