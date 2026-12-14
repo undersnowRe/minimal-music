@@ -18,6 +18,7 @@ import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.repository.StreamRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.kotlinytmusicscraper.YouTube
+import com.maxrave.kotlinytmusicscraper.extractor.PlaybackUnavailable
 import com.maxrave.kotlinytmusicscraper.models.MediaType
 import com.maxrave.kotlinytmusicscraper.models.response.PlayerResponse
 import com.maxrave.logger.Logger
@@ -43,7 +44,7 @@ internal class StreamRepositoryImpl(
 
     private fun rankedAudio(response: PlayerResponse, itag: Int?): List<PlayerResponse.StreamingData.Format> {
         val formats = (response.streamingData?.formats.orEmpty() + response.streamingData?.adaptiveFormats.orEmpty())
-            .filter { it.isAudio && it.mimeType?.startsWith("audio/") == true && it.url?.startsWith("https://") == true }
+            .filter { it.isAudio && it.url?.startsWith("https://") == true }
         val twin = ITAG.highQualityTwinOf(itag)
         return formats.sortedWith(
             compareBy<PlayerResponse.StreamingData.Format> {
@@ -52,7 +53,7 @@ internal class StreamRepositoryImpl(
                     twin != null && it.itag == twin -> 1
                     else -> 2
                 }
-            }.thenByDescending { it.bitrate ?: 0 }
+            }.thenByDescending { it.bitrate }
         ).distinctBy { it.url }
     }
 
@@ -61,13 +62,14 @@ internal class StreamRepositoryImpl(
             localDataSource.insertNewFormat(newFormat)
         }
 
-    override fun getNewFormat(videoId: String): Flow<NewFormatEntity?> = flow { emit(localDataSource.getNewFormat(videoId)) }.flowOn(Dispatchers.Main)
+    override fun getNewFormat(videoId: String): Flow<NewFormatEntity?> = flow { emit(localDataSource.getNewFormat(videoId)) }.flowOn(Dispatchers.IO)
 
     override suspend fun getFormatFlow(videoId: String) = localDataSource.getNewFormatAsFlow(videoId)
 
     override fun getExtractSource(videoId: String): String? = youTube.getExtractSource(videoId)
 
     override suspend fun updateFormat(videoId: String) {
+        val version = youTube.sessionVersion
         localDataSource.getNewFormat(videoId)?.let { oldFormat ->
             Logger.d("Stream", "oldFormatExpired: ${oldFormat.expiredTime}")
             Logger.d("Stream", "now: ${now()}")
@@ -78,6 +80,7 @@ internal class StreamRepositoryImpl(
                     .onSuccess { triple ->
                         val response = triple.second
                         localDataSource.updateNewFormat(
+                            oldFormat,
                             oldFormat.copy(
                                 // Tracking refresh must not extend the validity of an old media URL.
                                 playbackTrackingVideostatsPlaybackUrl =
@@ -97,10 +100,10 @@ internal class StreamRepositoryImpl(
                                     ),
                                 cpn = triple.first,
                             ),
-                        )
-                        Logger.w("UpdateFormat", "Updated format for $videoId")
+                        ) { version == youTube.sessionVersion }
                     }.onFailure { throwable ->
-                        Logger.e("UpdateFormat", "Error: ${throwable.message}")
+                        if (throwable is kotlinx.coroutines.CancellationException) throw throwable
+                        Logger.e("UpdateFormat", "Error: ${throwable::class.simpleName}")
                     }
             }
         }
@@ -140,11 +143,18 @@ internal class StreamRepositoryImpl(
             val allowRecovery = !isDownloading && !muxed
             val recoveryId = if (isVideo) "${MERGING_DATA_TYPE.VIDEO}$videoId" else videoId
             val preferAlternate = allowRecovery && recoveryLock.withLock { recoveryIds.remove(recoveryId) }
+            val sessionVersion = youTube.sessionVersion
             val rejectedUrls = mutableSetOf<String>()
+            if (preferAlternate) {
+                val old = localDataSource.getNewFormat(recoveryId)
+                (if (isVideo) old?.videoUrl else old?.audioUrl)?.let { rejectedUrls.add(it) }
+            }
 
             suspend fun probeAudio(response: PlayerResponse): PlayerResponse.StreamingData.Format? {
                 val candidates = rankedAudio(response, itag).filter { it.url !in rejectedUrls }
-                for (candidate in candidates.take(3)) {
+                // If only the direct URL was tried, allow the normal signed lookup
+                // to find this same quality before dropping to a lower bitrate.
+                for (candidate in candidates.take(if (response.directAudioOnly) 1 else 3)) {
                     val url = candidate.url ?: continue
                     val rejected = withTimeoutOrNull(2000L) { youTube.is403Url(url) }
                     Logger.d("Stream", "$videoId: requested itag=$itag, candidate=${candidate.itag}, bitrate=${candidate.bitrate}, range=${if (rejected == true) "rejected" else if (rejected == null) "timeout" else "not rejected"}")
@@ -154,7 +164,13 @@ internal class StreamRepositoryImpl(
                 return null
             }
 
-            var playerResult = youTube.player(videoId, noLogIn = muxed, preferredAudioLanguage = preferredLanguage, preferAlternate = preferAlternate)
+            var playerResult = youTube.player(
+                videoId,
+                noLogIn = muxed,
+                preferredAudioLanguage = preferredLanguage,
+                preferAlternate = preferAlternate,
+                directAudioItag = itag.takeIf { verifyAudio && !preferAlternate },
+            )
             val initialResult = playerResult
             val initialResponse = initialResult.getOrNull()?.second
             var selectedAudio = if (verifyAudio && initialResponse != null && initialResponse.videoDetails?.isLive != true) {
@@ -163,12 +179,31 @@ internal class StreamRepositoryImpl(
             val initialError = initialResult.exceptionOrNull()
             if (initialError is kotlinx.coroutines.CancellationException) throw initialError
 
+            if (initialError is PlaybackUnavailable) {
+                Logger.w("Stream", "$videoId: playback unavailable (${initialError.status})")
+                emit(null)
+                return@flow
+            }
+            if (sessionVersion != youTube.sessionVersion) {
+                emit(null)
+                return@flow
+            }
             if (allowRecovery && (initialResult.isFailure ||
                     (verifyAudio && initialResponse != null && initialResponse.videoDetails?.isLive != true && selectedAudio == null))) {
-                Logger.w("Stream", "$videoId: no usable initial stream; trying the alternate on-device extractor once")
-                val alternate = youTube.player(videoId, noLogIn = muxed, preferredAudioLanguage = preferredLanguage, preferAlternate = !preferAlternate)
+                Logger.w("Stream", "$videoId: no usable initial stream, retrying once")
+                val alternate = youTube.player(
+                    videoId,
+                    noLogIn = muxed,
+                    preferredAudioLanguage = preferredLanguage,
+                    preferAlternate = !preferAlternate && initialResponse?.directAudioOnly != true,
+                )
                 val alternateError = alternate.exceptionOrNull()
                 if (alternateError is kotlinx.coroutines.CancellationException) throw alternateError
+                if (alternateError is PlaybackUnavailable) {
+                    Logger.w("Stream", "$videoId: playback unavailable (${alternateError.status})")
+                    emit(null)
+                    return@flow
+                }
                 if (alternate.isSuccess) {
                     playerResult = alternate
                     val response = alternate.getOrThrow().second
@@ -188,6 +223,10 @@ internal class StreamRepositoryImpl(
                 }
             }
             playerResult.onSuccess { data ->
+                    if (sessionVersion != youTube.sessionVersion) {
+                        emit(null)
+                        return@onSuccess
+                    }
                     val response = data.second
                     val isLive = response.videoDetails?.isLive == true
                     LiveStreamRegistry.recordLiveStatus(videoId, isLive)
@@ -231,11 +270,12 @@ internal class StreamRepositoryImpl(
                         response.streamingData?.adaptiveFormats?.filter { it.url.isNullOrEmpty().not() }
                             ?: emptyList(),
                     )
+                    val videos = formatList.filter { it.mimeType.startsWith("video/") && it.url !in rejectedUrls }
                     val videoFormat =
-                        formatList.find { it.itag == videoItag }
-                            ?: formatList.find { it.itag == ITAG.VIDEO_720P }
-                            ?: formatList.find { it.itag == ITAG.VIDEO_360P }
-                            ?: formatList.find { !it.isAudio && it.url.isNullOrEmpty().not() }
+                        videos.find { it.itag == videoItag }
+                            ?: videos.find { it.itag == ITAG.VIDEO_720P }
+                            ?: videos.find { it.itag == ITAG.VIDEO_360P }
+                            ?: videos.firstOrNull()
                     val audioFormat = if (verifyAudio) selectedAudio else rankedAudio(response, itag).firstOrNull()
                     var format =
                         if (isVideo) {
@@ -243,9 +283,6 @@ internal class StreamRepositoryImpl(
                         } else {
                             audioFormat
                         }
-                    if (format == null && (isVideo || muxed)) {
-                        format = formatList.lastOrNull { it.url.isNullOrEmpty().not() }
-                    }
                     if (format == null && !muxed) {
                         Logger.e("Stream", "$videoId: no compatible ${if (isVideo) "video" else "audio"} format; available itags=${formatList.map { it.itag }}")
                         emit(null)
@@ -306,9 +343,13 @@ internal class StreamRepositoryImpl(
                                 }
                         }
                     }
-                    insertNewFormat(
+                    if (sessionVersion != youTube.sessionVersion) {
+                        emit(null)
+                        return@onSuccess
+                    }
+                    localDataSource.insertNewFormat(
                         NewFormatEntity(
-                            videoId = if (VIDEO_QUALITY.itags.contains(format?.itag)) "${MERGING_DATA_TYPE.VIDEO}$videoId" else videoId,
+                            videoId = recoveryId,
                             itag = format?.itag ?: itag,
                             mimeType =
                                 Regex("""([^;]+);\s*codecs=["']([^"']+)["']""")
@@ -348,41 +389,19 @@ internal class StreamRepositoryImpl(
                                 ),
                             cpn = data.first,
                             expiredTime = now().plusSeconds(response.streamingData?.expiresInSeconds?.toLong() ?: 0L),
-                            audioUrl = if (muxed) response.streamingData?.hlsManifestUrl else format?.url,
+                            audioUrl = if (muxed) response.streamingData?.hlsManifestUrl else audioFormat?.url,
                             videoUrl = if (muxed) response.streamingData?.hlsManifestUrl else videoFormat?.url,
                             bpm = tidalBpm,
                             musicKey = tidalMusicKey,
                             keyScale = tidalKeyScale,
                         ),
-                    )
-                    if (data.first != null) {
-                        emit(
-                            if (muxed) {
-                                response.streamingData?.hlsManifestUrl
-                            } else {
-                                format?.url?.let { url ->
-                                    if (youTube.isManifestUrl(url)) {
-                                        url.plus("&cpn=${data.first}")
-                                    } else {
-                                        url.plus("&cpn=${data.first}&range=0-${format.contentLength ?: 10000000}")
-                                    }
-                                }
-                            },
-                        )
+                    ) { sessionVersion == youTube.sessionVersion }
+                    // Media3 supplies the actual byte range, including seeks. Keep the URL we
+                    // probed intact instead of imposing a second range (or a guessed file size).
+                    if (sessionVersion != youTube.sessionVersion) {
+                        emit(null)
                     } else {
-                        emit(
-                            if (muxed) {
-                                response.streamingData?.hlsManifestUrl
-                            } else {
-                                format?.url?.let { url ->
-                                    if (youTube.isManifestUrl(url)) {
-                                        url
-                                    } else {
-                                        url.plus("&range=0-${format.contentLength ?: 10000000}")
-                                    }
-                                }
-                            },
-                        )
+                        emit(if (muxed) response.streamingData?.hlsManifestUrl else format?.url)
                     }
                 }.onFailure {
                     if (it is kotlinx.coroutines.CancellationException) throw it
@@ -404,7 +423,7 @@ internal class StreamRepositoryImpl(
                 .onSuccess { response ->
                     emit(response)
                 }.onFailure {
-                    Logger.e("InitPlayback", "Error: ${it.message}")
+                    Logger.e("InitPlayback", "Error: ${it::class.simpleName}")
                     emit(Pair(0, 0f))
                 }
         }.flowOn(Dispatchers.IO)
@@ -477,6 +496,7 @@ internal class StreamRepositoryImpl(
     override fun is403Url(url: String) = flow { emit(youTube.is403Url(url)) }.flowOn(Dispatchers.IO)
 
     override suspend fun invalidateFormat(videoId: String) {
+        val version = youTube.sessionVersion
         recoveryLock.withLock {
             recoveryIds.add(videoId)
             if (recoveryIds.size > 64) recoveryIds.remove(recoveryIds.first())
@@ -485,8 +505,9 @@ internal class StreamRepositoryImpl(
             localDataSource.getNewFormat(videoId)?.let { format ->
                 Logger.d("Stream", "Invalidating cached format for $videoId")
                 localDataSource.updateNewFormat(
+                    format,
                     format.copy(expiredTime = now().plusSeconds(-1)),
-                )
+                ) { version == youTube.sessionVersion }
             }
         }
     }

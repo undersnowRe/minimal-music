@@ -1,5 +1,8 @@
 package com.maxrave.kotlinytmusicscraper.extractor
 
+import com.maxrave.domain.manager.YouTubeSession
+import com.maxrave.kotlinytmusicscraper.utils.parseCookieString
+import dev.maxrave.pipepipe.extractor.ServiceList
 import com.maxrave.kotlinytmusicscraper.models.YouTubeClient
 import com.maxrave.kotlinytmusicscraper.models.response.PlayerResponse
 import com.maxrave.logger.Logger
@@ -21,6 +24,27 @@ import java.net.Proxy
 class NewPipeDownloaderImpl(
     proxy: Proxy?,
 ) : Downloader() {
+    // PipePipe exposes a process-wide login property. Serialize its use (including live
+    // requests) and clear it immediately, even if extraction failed or was cancelled.
+    @Volatile
+    private var active: YouTubeSession? = null
+
+    internal fun <T> withPlayerSession(session: YouTubeSession?, resolve: () -> T): T =
+        synchronized(ServiceList.YouTube) {
+            val signed = session?.takeIf {
+                val values = parseCookieString(it.cookie.orEmpty())
+                !values["SAPISID"].isNullOrBlank() || !values["__Secure-3PAPISID"].isNullOrBlank()
+            }
+            try {
+                active = signed
+                ServiceList.YouTube.tokens = signed?.cookie.orEmpty()
+                resolve()
+            } finally {
+                active = null
+                ServiceList.YouTube.tokens = ""
+            }
+        }
+
     private val client =
         OkHttpClient
             .Builder()
@@ -32,7 +56,21 @@ class NewPipeDownloaderImpl(
                         .none { host == it || host.endsWith(".$it") }) {
                     throw IOException("Non-Google extractor request blocked")
                 }
-                chain.proceed(request)
+                // Re-check every network hop. CDN, image, redirect and decoder traffic
+                // never need the Google account used by the YouTube player.
+                val account = active
+                val player = request.url.port == 443 &&
+                    (host == "music.youtube.com" || host == "www.youtube.com") &&
+                    request.url.encodedPath == "/youtubei/v1/player" && request.method == "POST"
+                val safe = request.newBuilder()
+                if (!player || account == null || request.header("Cookie") != account.cookie) {
+                    listOf("Cookie", "Authorization", "X-Goog-Authuser", "X-Goog-Pageid", "X-Goog-Visitor-Id")
+                        .forEach { safe.removeHeader(it) }
+                } else {
+                    safe.header("X-Goog-Authuser", account.authUser.toString())
+                    account.pageId?.takeIf { it.isNotBlank() }?.let { safe.header("X-Goog-Pageid", it) }
+                }
+                chain.proceed(safe.build())
             }
             .build()
 

@@ -1,5 +1,6 @@
 package com.maxrave.kotlinytmusicscraper.extractor
 
+import com.maxrave.domain.manager.YouTubeSession
 import com.maxrave.kotlinytmusicscraper.models.SongItem
 import com.maxrave.kotlinytmusicscraper.models.response.DownloadProgress
 
@@ -7,9 +8,7 @@ actual class Extractor {
     actual fun init() {
     }
 
-    actual fun logIn(cookie: String?) {}
-
-    actual fun newPipePlayer(videoId: String, preferAlternate: Boolean): List<Pair<Int, String>> = emptyList()
+    actual fun newPipePlayer(videoId: String, preferAlternate: Boolean, session: YouTubeSession?): List<Pair<Int, String>> = emptyList()
 
     actual fun liveHlsUrl(videoId: String): String? = null
 

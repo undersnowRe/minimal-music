@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okio.IOException
@@ -53,6 +54,7 @@ internal class CommonRepositoryImpl(
         isDevBuild: Boolean,
     ) {
         youTube.cookiePath = cookiePath.toPath()
+        youTube.expectSession()
         coroutineScope.launch {
             val resetSpotifyToken =
                 launch {
@@ -77,41 +79,30 @@ internal class CommonRepositoryImpl(
                             )
                     }
                 }
-            val ytCookieJob =
-                launch {
-                    dataStoreManager.cookie.distinctUntilChanged().collectLatest { cookie ->
-                        if (cookie.isNotEmpty()) {
-                            youTube.cookie = cookie
-                            youTube.visitorData()?.let {
-                                youTube.visitorData = it
+            val ytSessionJob =
+                launch(Dispatchers.IO) {
+                    dataStoreManager.youTubeSession
+                        .distinctUntilChanged()
+                        .onEach { session ->
+                            // Clear even on a cold start: the previous process might have died
+                            // between saving a new account and expiring the old URLs.
+                            localDataSource.activateStreamSession {
+                                youTube.setSession(session.cookie, session.pageId, session.authUser)
                             }
-                        } else {
-                            youTube.cookie = null
+                        }.collectLatest { session ->
+                            if (session.cookie == null) {
+                                writeTextToFile("", cookiePath)
+                                return@collectLatest
+                            }
+                            val account = localDataSource.getUsedGoogleAccount()
+                            val active =
+                                account?.takeIf {
+                                    it.cache == session.cookie && it.authUser == session.authUser &&
+                                        it.pageId.orEmpty() == session.pageId.orEmpty()
+                                }
+                            writeTextToFile(active?.netscapeCookie.orEmpty(), cookiePath)
+                            youTube.visitorData()?.let { youTube.visitorData = it }
                         }
-                        Logger.d("YouTube", "New cookie")
-                        localDataSource.getUsedGoogleAccount()?.netscapeCookie?.let {
-                            writeTextToFile(it, cookiePath)
-                            Logger.w("YouTube", "Wrote cookie to file")
-                        }
-                    }
-                }
-            val pageIdJob =
-                launch {
-                    dataStoreManager.pageId.distinctUntilChanged().collectLatest { pageId ->
-                        youTube.pageId = pageId.ifEmpty { null }
-                        Logger.d("YouTube", "New pageId")
-                        localDataSource.getUsedGoogleAccount()?.netscapeCookie?.let {
-                            writeTextToFile(it, cookiePath)
-                            Logger.w("YouTube", "Wrote cookie to file")
-                        }
-                    }
-                }
-            val authUserJob =
-                launch {
-                    dataStoreManager.authUser.distinctUntilChanged().collectLatest { authUser ->
-                        youTube.authUser = authUser
-                        Logger.d("YouTube", "New authUser")
-                    }
                 }
             val usingProxy =
                 launch {
@@ -278,9 +269,7 @@ internal class CommonRepositoryImpl(
                 }
 
             localeJob.join()
-            ytCookieJob.join()
-            pageIdJob.join()
-            authUserJob.join()
+            ytSessionJob.join()
             usingProxy.join()
             dataSyncIdJob.join()
             visitorDataJob.join()

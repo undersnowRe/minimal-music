@@ -787,6 +787,16 @@ interface DatabaseDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     suspend fun insertNewFormat(format: NewFormatEntity)
 
+    @Query(
+        """UPDATE new_format SET audioUrl = NULL, videoUrl = NULL,
+           playbackTrackingVideostatsPlaybackUrl = NULL, playbackTrackingAtrUrl = NULL,
+           playbackTrackingVideostatsWatchtimeUrl = NULL, cpn = NULL, expired_time = 0
+           WHERE audioUrl IS NOT NULL OR videoUrl IS NOT NULL OR cpn IS NOT NULL
+           OR playbackTrackingVideostatsPlaybackUrl IS NOT NULL OR playbackTrackingAtrUrl IS NOT NULL
+           OR playbackTrackingVideostatsWatchtimeUrl IS NOT NULL""",
+    )
+    suspend fun expireStreamUrls()
+
     @Update
     suspend fun updateNewFormat(format: NewFormatEntity)
 

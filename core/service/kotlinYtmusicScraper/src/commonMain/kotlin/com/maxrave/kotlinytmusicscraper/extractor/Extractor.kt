@@ -1,12 +1,11 @@
 package com.maxrave.kotlinytmusicscraper.extractor
 
+import com.maxrave.domain.manager.YouTubeSession
 import com.maxrave.kotlinytmusicscraper.models.SongItem
 import com.maxrave.kotlinytmusicscraper.models.response.DownloadProgress
 
 expect class Extractor() {
     fun init()
-
-    fun logIn(cookie: String?)
 
     fun mergeAudioVideoDownload(filePath: String): DownloadProgress
 
@@ -15,7 +14,7 @@ expect class Extractor() {
         track: SongItem,
     ): DownloadProgress
 
-    fun newPipePlayer(videoId: String, preferAlternate: Boolean = false): List<Pair<Int, String>>
+    fun newPipePlayer(videoId: String, preferAlternate: Boolean = false, session: YouTubeSession? = null): List<Pair<Int, String>>
 
     /**
      * The HLS playlist of a video that is broadcasting live right now, or null when no extractor

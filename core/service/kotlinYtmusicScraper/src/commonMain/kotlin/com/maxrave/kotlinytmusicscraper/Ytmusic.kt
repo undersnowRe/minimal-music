@@ -1,6 +1,7 @@
 package com.maxrave.kotlinytmusicscraper
 
 import com.maxrave.domain.extension.now
+import com.maxrave.domain.manager.YouTubeSession
 import com.maxrave.kotlinytmusicscraper.extractor.Extractor
 import com.maxrave.kotlinytmusicscraper.models.Context
 import com.maxrave.kotlinytmusicscraper.models.SongItem
@@ -28,8 +29,8 @@ import com.maxrave.kotlinytmusicscraper.models.body.PlayerBody
 import com.maxrave.kotlinytmusicscraper.models.body.SearchBody
 import com.maxrave.kotlinytmusicscraper.models.response.DownloadProgress
 import com.maxrave.kotlinytmusicscraper.models.response.RemoteConfig
-import com.maxrave.kotlinytmusicscraper.utils.parseCookieString
-import com.maxrave.kotlinytmusicscraper.utils.sha1
+import com.maxrave.kotlinytmusicscraper.utils.YT_MUSIC_ORIGIN
+import com.maxrave.kotlinytmusicscraper.utils.appendYouTubeSession
 import com.maxrave.ktorext.encoding.brotli
 import com.maxrave.ktorext.getEngine
 import com.maxrave.logger.Logger
@@ -73,7 +74,11 @@ import io.ktor.utils.io.readRemaining
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.TimeZone
@@ -90,6 +95,7 @@ import okio.Path.Companion.toPath
 import okio.SYSTEM
 import okio.buffer
 import okio.use
+import kotlin.concurrent.Volatile
 import kotlin.time.ExperimentalTime
 
 private const val TAG = "YouTubeScraperClient"
@@ -146,28 +152,41 @@ class Ytmusic {
     var visitorData: String? = null
     var dataSyncId: String? = null
     private var poTokenChallengeRequestKey = "O43z0dpjhgX20SCx4KAo"
-    var cookie: String? = null
-        set(value) {
-            field = value
-            cookieMap = if (value == null) emptyMap() else parseCookieString(value)
-            extractor.logIn(value)
+    private class SessionSnapshot(val identity: YouTubeSession, val version: Long)
+
+    private val session = MutableStateFlow<SessionSnapshot?>(null)
+
+    @Volatile
+    private var restoreExpected = false
+
+    val cookie: String? get() = session.value?.identity?.cookie
+    val pageId: String? get() = session.value?.identity?.pageId
+    val authUser: Int get() = session.value?.identity?.authUser ?: 0
+    val sessionVersion: Long get() = session.value?.version ?: 0L
+
+    /** The app restores DataStore asynchronously. Standalone clients do not have a pending restore. */
+    fun expectSession() {
+        restoreExpected = true
+    }
+
+    fun setSession(cookie: String?, pageId: String?, authUser: Int) {
+        val identity =
+            if (cookie.isNullOrBlank()) YouTubeSession(null, null, 0)
+            else YouTubeSession(cookie, pageId, authUser)
+        session.update { previous ->
+            when {
+                previous == null -> SessionSnapshot(identity, 0L)
+                previous.identity == identity -> previous
+                else -> SessionSnapshot(identity, previous.version + 1)
+            }
         }
-
-    var pageId: String? = null
-
-    // Index of the Google account inside the browser session the cookie came from
-    // (the `authuser` query param on youtube.com). A brand channel's pageId is only
-    // valid together with the authuser that owns it; sending 0 for a channel of the
-    // second signed-in account makes YouTube answer as if not logged in.
-    var authUser: Int = 0
+    }
 
     // TIDAL credentials. Empty until CommonRepositoryImpl pushes the values fetched from the
     // remote config (cached in DataStore). Deliberately NOT hard-coded in source — while
     // empty, TIDAL metadata lookups fail silently until the first successful fetch.
     var tidalClientId: String = ""
     var tidalClientSecret: String = ""
-
-    private var cookieMap = emptyMap<String, String>()
 
     var proxy: ProxyConfig? = null
         set(value) {
@@ -189,15 +208,14 @@ class Ytmusic {
             expectSuccess = true
             install(ProtectYouTubeSession)
             followRedirects = false
-            // Every rejected sign-in on this client lands in the app log in one place. Host and path
-            // only: the query and headers carry the cookie and the account.
+            // Signed media requests can carry identifying parameters in the path as well as the query.
             HttpResponseValidator {
                 handleResponseExceptionWithRequest { cause, request ->
                     val status =
                         (cause as? ClientRequestException)?.response?.status
                             ?: return@handleResponseExceptionWithRequest
                     if (status == HttpStatusCode.Unauthorized || status == HttpStatusCode.Forbidden) {
-                        Logger.w("Auth", "YouTube: ${request.url.host}${request.url.encodedPath} answered ${status.value}")
+                        Logger.w("Auth", "YouTube: ${request.url.host} answered ${status.value}")
                     }
                 }
             }
@@ -247,41 +265,24 @@ class Ytmusic {
             append("X-Goog-Api-Format-Version", "1")
             append("X-YouTube-Client-Name", "${client.xClientName ?: 1}")
             append("X-YouTube-Client-Version", client.clientVersion)
-            append("X-Goog-Authuser", authUser.toString())
-            pageId?.let {
-                append("X-Goog-Pageid", it)
-            }
-            append("x-origin", "https://music.youtube.com")
+            append("x-origin", YT_MUSIC_ORIGIN)
             if (client.referer != null && isUsingReferer) {
                 append("Referer", client.referer)
             }
             if (setLogin) {
-                val cookie = customCookie ?: this@Ytmusic.cookie
-                cookie?.let { cookie ->
-                    append("Cookie", cookie)
-                    if ("SAPISID" !in cookieMap || "__Secure-3PAPISID" !in cookieMap) return@let
-                    val currentTime = now().toInstant(TimeZone.currentSystemDefault()).epochSeconds / 1000
-                    val sapisidCookie = cookieMap["SAPISID"] ?: cookieMap["__Secure-3PAPISID"]
-                    val sapisidHash = sha1("$currentTime $sapisidCookie https://music.youtube.com")
-                    append("Authorization", "SAPISIDHASH ${currentTime}_$sapisidHash")
-                }
+                // The page ID belongs to a particular account index inside this exact cookie.
+                val account = session.value?.identity
+                appendYouTubeSession(account?.cookie, account?.authUser ?: 0, account?.pageId, customCookie)
             }
         }
         userAgent(client.userAgent)
         parameter("prettyPrint", false)
     }
 
-    @OptIn(ExperimentalTime::class)
-    internal fun getAuthorizationHeader(): String? =
-        cookie?.let { cookie ->
-            if ("SAPISID" !in cookieMap || "__Secure-3PAPISID" !in cookieMap) null
-            val currentTime = now().toInstant(TimeZone.currentSystemDefault()).epochSeconds / 1000
-            val sapisidCookie = cookieMap["SAPISID"] ?: cookieMap["__Secure-3PAPISID"]
-            val sapisidHash = sha1("$currentTime $sapisidCookie https://music.youtube.com")
-            "SAPISIDHASH ${currentTime}_$sapisidHash"
-        }
-
-    fun getNewPipePlayer(videoId: String, preferAlternate: Boolean = false): List<Pair<Int, String>> = extractor.newPipePlayer(videoId, preferAlternate)
+    fun getNewPipePlayer(videoId: String, preferAlternate: Boolean, setLogin: Boolean): List<Pair<Int, String>> {
+        val account = if (setLogin) session.value?.identity else null
+        return extractor.newPipePlayer(videoId, preferAlternate, account)
+    }
 
     fun getLiveHlsUrl(videoId: String): String? = extractor.liveHlsUrl(videoId)
 
@@ -328,7 +329,7 @@ class Ytmusic {
             headers {
                 header("Connection", "close")
                 header("Host", "www.youtube.com")
-                header("Cookie", if (cookie.isNullOrEmpty()) "PREF=hl=en&tz=UTC; SOCS=CAI" else cookie)
+                header("Cookie", cookie ?: "PREF=hl=en&tz=UTC; SOCS=CAI")
                 header("Sec-Fetch-Mode", "navigate")
                 header(
                     "User-Agent",
@@ -478,8 +479,13 @@ class Ytmusic {
         playlistId: String?,
         cpn: String?,
         signatureTimestamp: Int? = null,
+        setLogin: Boolean = true,
     ) = httpClient.post("player") {
-        ytClient(client, setLogin = true)
+        if (setLogin && restoreExpected && session.value == null) {
+            withTimeoutOrNull(5_000L) { session.filterNotNull().first() }
+                ?: error("YouTube session is still loading")
+        }
+        ytClient(client, setLogin = setLogin)
         setBody(
             PlayerBody(
                 context =

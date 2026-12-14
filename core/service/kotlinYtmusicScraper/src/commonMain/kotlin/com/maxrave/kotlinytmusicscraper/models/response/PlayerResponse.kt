@@ -20,6 +20,8 @@ data class PlayerResponse(
     val playbackTracking: PlaybackTracking?,
     @SerialName("captions")
     val captions: YouTubeInitialPage.Captions?,
+    @kotlinx.serialization.Transient
+    val directAudioOnly: Boolean = false,
 ) {
     @Serializable
     data class PlayabilityStatus(
@@ -29,7 +31,7 @@ data class PlayerResponse(
 
     @Serializable
     data class PlayerConfig(
-        val audioConfig: AudioConfig,
+        val audioConfig: AudioConfig? = null,
     ) {
         @Serializable
         data class AudioConfig(
@@ -42,8 +44,8 @@ data class PlayerResponse(
     data class StreamingData(
         val hlsManifestUrl: String?,
         val formats: List<Format>?,
-        val adaptiveFormats: List<Format>,
-        val expiresInSeconds: Int,
+        val adaptiveFormats: List<Format> = emptyList(),
+        val expiresInSeconds: Int = 0,
         val serverAbrStreamingUrl: String? = null,
     ) {
         @Serializable
@@ -51,11 +53,11 @@ data class PlayerResponse(
             val itag: Int,
             val url: String?,
             val mimeType: String,
-            val bitrate: Int,
+            val bitrate: Int = 0,
             val width: Int?,
             val height: Int?,
             val contentLength: Long?,
-            val quality: String,
+            val quality: String = "",
             val fps: Int?,
             val qualityLabel: String?,
             val averageBitrate: Int?,
@@ -68,7 +70,7 @@ data class PlayerResponse(
             val signatureCipher: String?,
         ) {
             val isAudio: Boolean
-                get() = width == null
+                get() = mimeType.startsWith("audio/", ignoreCase = true)
         }
     }
 
@@ -77,16 +79,16 @@ data class PlayerResponse(
         val videoId: String,
         val title: String?,
         val author: String?,
-        val channelId: String,
+        val channelId: String = "",
         val authorAvatar: String?,
         val authorSubCount: String?,
-        val lengthSeconds: String,
+        val lengthSeconds: String = "",
         // True only while the broadcast is on air. Not `isLiveContent`, which stays true on the
         // recording a finished broadcast leaves behind — that one plays like any other video.
         val isLive: Boolean? = null,
         val musicVideoType: String?,
         val viewCount: String?,
-        val thumbnail: Thumbnails,
+        val thumbnail: Thumbnails = Thumbnails(emptyList()),
         val description: String?,
     )
 

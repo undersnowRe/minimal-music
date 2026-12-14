@@ -1,3 +1,3 @@
 package com.maxrave.simpmusic.expect
 
-actual fun openOfficialMusic(videoId: String): Boolean = false
+actual fun openOfficialMusic(videoId: String, useApp: Boolean): Boolean = false

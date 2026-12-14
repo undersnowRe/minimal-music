@@ -3,22 +3,8 @@ package com.maxrave.kotlinytmusicscraper.utils
 import com.maxrave.kotlinytmusicscraper.models.response.AudioData
 import com.maxrave.logger.Logger
 import kotlinx.serialization.json.Json
-import java.security.MessageDigest
 import java.time.Instant
 import kotlin.io.encoding.Base64
-
-fun ByteArray.toHex(): String = joinToString(separator = "") { eachByte -> "%02x".format(eachByte) }
-
-fun sha1(str: String): String = MessageDigest.getInstance("SHA-1").digest(str.toByteArray()).toHex()
-
-fun parseCookieString(cookie: String): Map<String, String> =
-    cookie
-        .split("; ")
-        .filter { it.isNotEmpty() }
-        .associate {
-            val (key, value) = it.split("=")
-            key to value
-        }
 
 fun String.parseTime(): Int? {
     try {

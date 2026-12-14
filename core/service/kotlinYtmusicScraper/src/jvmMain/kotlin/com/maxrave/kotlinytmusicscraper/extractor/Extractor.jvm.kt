@@ -1,5 +1,6 @@
 package com.maxrave.kotlinytmusicscraper.extractor
 
+import com.maxrave.domain.manager.YouTubeSession
 import com.maxrave.kotlinytmusicscraper.models.SongItem
 import com.maxrave.kotlinytmusicscraper.models.response.DownloadProgress
 import com.maxrave.logger.Logger
@@ -25,11 +26,7 @@ actual class Extractor {
         YoutubeApiDecoder.setLocalDecoder(faradayDecoder)
     }
 
-    actual fun logIn(cookie: String?) {
-        ServiceList.YouTube.tokens = ""
-    }
-
-    actual fun newPipePlayer(videoId: String, preferAlternate: Boolean): List<Pair<Int, String>> {
+    actual fun newPipePlayer(videoId: String, preferAlternate: Boolean, session: YouTubeSession?): List<Pair<Int, String>> {
         // A URL can be structurally valid yet rejected by the CDN. Invalidate the local
         // player table and prefer the independent on-device extractor for a recovery attempt.
         if (preferAlternate) {
@@ -58,7 +55,7 @@ actual class Extractor {
         runCatching {
             StreamInfo.getInfo(ServiceList.YouTube, "https://music.youtube.com/watch?v=$videoId").hlsUrl
         }.onFailure {
-            Logger.w(TAG, "PipePipe[$tier] live extraction failed for $videoId: ${it.message}")
+            Logger.w(TAG, "PipePipe[$tier] live extraction failed for $videoId: ${it::class.simpleName}")
         }.getOrNull()
             ?.takeIf { it.isNotEmpty() }
             ?.also {
@@ -70,7 +67,7 @@ actual class Extractor {
         runCatching {
             BraveStreamInfo.getInfo(BraveServiceList.YouTube, "https://www.youtube.com/watch?v=$videoId").hlsUrl
         }.onFailure {
-            Logger.w(TAG, "BravePipe live extraction failed for $videoId: ${it.message}")
+            Logger.w(TAG, "BravePipe live extraction failed for $videoId: ${it::class.simpleName}")
         }.getOrNull()
             ?.takeIf { it.isNotEmpty() }
             ?.also {
@@ -115,7 +112,7 @@ actual class Extractor {
             Logger.d(TAG, "extract source=PipePipe[$tier] itags=${pipeResult.map { it.first }} for $videoId")
             return pipeResult
         } catch (e: Throwable) {
-            Logger.w(TAG, "PipePipe[$tier] extractor failed for $videoId: ${e.message}")
+            Logger.w(TAG, "PipePipe[$tier] extractor failed for $videoId: ${e::class.simpleName}")
             return null
         }
     }
@@ -136,7 +133,7 @@ actual class Extractor {
             Logger.d(TAG, "extract source=BravePipe itags=${temp.map { it.first }} for $videoId")
             temp.toList()
         }.onFailure {
-            Logger.w(TAG, "BravePipe extractor failed for $videoId: ${it.message}")
+            Logger.w(TAG, "BravePipe extractor failed for $videoId: ${it::class.simpleName}")
         }.getOrElse { emptyList() }
 
     actual fun mergeAudioVideoDownload(filePath: String): DownloadProgress = DownloadProgress.failed("Not supported on JVM")

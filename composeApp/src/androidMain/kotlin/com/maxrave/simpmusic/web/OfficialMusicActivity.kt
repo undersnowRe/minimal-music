@@ -39,7 +39,6 @@ class OfficialMusicActivity : Activity() {
 
     private lateinit var web: WebView
     private lateinit var status: TextView
-    private lateinit var progress: ProgressBar
     private val japanese get() = Locale.getDefault().language == "ja"
     private fun label(ja: String, en: String) = if (japanese) ja else en
 
@@ -71,8 +70,8 @@ class OfficialMusicActivity : Activity() {
             setPadding(12, 8, 12, 8)
         }
         root.addView(status, LinearLayout.LayoutParams(-1, -2))
-        progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
-        root.addView(progress, LinearLayout.LayoutParams(-1, -2))
+        val loadingBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
+        root.addView(loadingBar, LinearLayout.LayoutParams(-1, -2))
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -88,7 +87,8 @@ class OfficialMusicActivity : Activity() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     if (!request.isForMainFrame) return false
                     val uri = request.url
-                    val allowed = uri.scheme == "https" && uri.host in ALLOWED_NAVIGATION
+                    val allowed = uri.scheme == "https" && uri.port in setOf(-1, 443) &&
+                        uri.userInfo == null && uri.host in ALLOWED_NAVIGATION
                     if (!allowed) status.text = label("公式サイト以外への移動をブロックしました", "Navigation outside the official site was blocked")
                     return !allowed
                 }
@@ -100,8 +100,8 @@ class OfficialMusicActivity : Activity() {
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView, newProgress: Int) {
-                    progress.progress = newProgress
-                    progress.visibility = if (newProgress == 100) View.GONE else View.VISIBLE
+                    loadingBar.progress = newProgress
+                    loadingBar.visibility = if (newProgress == 100) View.GONE else View.VISIBLE
                 }
             }
         }

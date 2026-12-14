@@ -11,13 +11,13 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.ParserException
 import androidx.media3.common.Player
 import androidx.media3.common.audio.SonicAudioProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.DatabaseProvider
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DataSource
-import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.cache.CacheDataSource
@@ -47,7 +47,10 @@ import com.maxrave.common.Config.DOWNLOAD_CACHE
 import com.maxrave.common.Config.MAIN_PLAYER
 import com.maxrave.common.Config.PLAYER_CACHE
 import com.maxrave.common.Config.SERVICE_SCOPE
+import com.maxrave.common.ITAG
 import com.maxrave.common.MERGING_DATA_TYPE
+import com.maxrave.common.QUALITY
+import com.maxrave.common.VIDEO_QUALITY
 import com.maxrave.domain.data.player.LiveStreamRegistry
 import com.maxrave.domain.extension.now
 import com.maxrave.domain.manager.DataStoreManager
@@ -84,8 +87,8 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.loadKoinModules
@@ -266,131 +269,77 @@ private fun provideResolvingDataSourceFactory(
     streamRepository: StreamRepository,
     coroutineScope: CoroutineScope,
 ): DataSource.Factory {
-    val chunkLength = 10 * 512 * 1024L
     return ResolvingDataSource.Factory(cacheDataSourceFactory) { dataSpec ->
         val mediaId = dataSpec.key ?: error("No media id")
-        val videoId = mediaId.removePrefix(MERGING_DATA_TYPE.VIDEO)
+        // The merged video half has a prefixed key but keeps the original URI. A real
+        // YouTube id can itself contain (or start with) the word "Video".
+        val isVideo = mediaId == MERGING_DATA_TYPE.VIDEO + dataSpec.uri.toString()
+        val videoId = if (isVideo) mediaId.removePrefix(MERGING_DATA_TYPE.VIDEO) else mediaId
         // A live broadcast reached a progressive source that was built before it was known to be
         // live; failing it is what gets the track rebuilt as HLS — see LiveStreamDetectedException.
         if (LiveStreamRegistry.isLive(videoId)) throw LiveStreamDetectedException(videoId)
         Logger.d("Stream", mediaId)
-        Logger.d("Stream", mediaId.startsWith(MERGING_DATA_TYPE.VIDEO).toString())
-        if (downloadCache.isFullyCached(mediaId, dataSpec.position)) {
-            // Only on the first chunk: the subrange below makes the resolver run once per
-            // chunk, and updateFormat is a fire-and-forget youTube.player() call with no
-            // in-flight dedup, so leaving it ungated would fan out one request per 5 MiB.
+        // Preserve the extractor's original position and length on every path. A fixed
+        // subrange reports EOF after 5 MiB, roughly 2:44 of 256 kbps audio. A progressive
+        // extractor does not automatically reopen the source when it reaches EOF.
+        if (downloadCache.isFullyCached(mediaId, dataSpec.position) ||
+            playerCache.isFullyCached(mediaId, dataSpec.position)
+        ) {
+            // Refresh tracking metadata on startup only, never on a seek.
             if (dataSpec.position == 0L) {
                 coroutineScope.launch(Dispatchers.IO) {
-                    streamRepository.updateFormat(
-                        if (mediaId.contains(MERGING_DATA_TYPE.VIDEO)) {
-                            mediaId.removePrefix(MERGING_DATA_TYPE.VIDEO)
-                        } else {
-                            mediaId
-                        },
-                    )
+                    streamRepository.updateFormat(videoId)
                 }
             }
-            Logger.d("Stream", "Downloaded $mediaId")
-            return@Factory dataSpec.subrange(dataSpec.uriPositionOffset, chunkLength)
+            // Mid-read eviction is handled by the player's file-not-found retry.
+            return@Factory dataSpec
         }
-        if (playerCache.isFullyCached(mediaId, dataSpec.position)) {
-            // See the note above: once per track, not once per chunk.
-            if (dataSpec.position == 0L) {
-                coroutineScope.launch(Dispatchers.IO) {
-                    streamRepository.updateFormat(
-                        if (mediaId.contains(MERGING_DATA_TYPE.VIDEO)) {
-                            mediaId.removePrefix(MERGING_DATA_TYPE.VIDEO)
-                        } else {
-                            mediaId
-                        },
-                    )
+        val resolvedUrl = runBlocking(Dispatchers.IO) {
+            val cached = streamRepository.getNewFormat(mediaId).lastOrNull()
+            val expectedMime = if (isVideo) "video/" else "audio/"
+            val correctType = cached?.mimeType?.startsWith(expectedMime) == true
+            val url = if (isVideo) cached?.videoUrl else cached?.audioUrl
+            if (cached != null && correctType && url != null && url.startsWith("https://") && cached.expiredTime > now()) {
+                // Compare preferences only on startup. A fallback or a quality change
+                // must not switch containers at a byte offset in an existing stream.
+                if (dataSpec.position != 0L) return@runBlocking url
+                val requested = if (isVideo) {
+                    VIDEO_QUALITY.itags.getOrNull(VIDEO_QUALITY.items.indexOf(dataStoreManager.videoQuality.first()))
+                        ?: ITAG.VIDEO_360P
+                } else {
+                    QUALITY.itagOf(dataStoreManager.quality.first())
+                }
+                if (cached.itag == requested || cached.itag == ITAG.highQualityTwinOf(requested)) {
+                    val rejected = withTimeoutOrNull(2000L) { streamRepository.is403Url(url).firstOrNull() }
+                    if (rejected != true) return@runBlocking url
                 }
             }
-            Logger.d("Stream", "Cached $mediaId")
-            // Every byte is on disk right now, so CacheDataSource can serve this chunk
-            // without ever reaching upstream, and the bare media id is safe as the URI.
-            //
-            // It is only safe for ONE chunk though. A bare id has no scheme, so
-            // DefaultDataSource routes it to FileDataSource, not to OkHttp — the failure
-            // is FileNotFoundException (ERROR_CODE_IO_FILE_NOT_FOUND), which Media3 lists
-            // as non-retriable and which CrossfadeExoPlayerAdapter does not recover from
-            // either. Meanwhile CacheDataSource.read() walks span to span inside a single
-            // open() without consulting this resolver again, so an unbounded DataSpec
-            // would stake the whole remaining track on a snapshot taken here: one LRU
-            // eviction (precache and downloads write to playerCache concurrently) or one
-            // "clear cache" tap mid-song and playback dies with no way back.
-            // Capping to chunkLength forces a re-check at every chunk boundary, so a
-            // cache that shrinks under us falls back to resolving a real URL.
-            return@Factory dataSpec.subrange(dataSpec.uriPositionOffset, chunkLength)
-        }
-        var dataSpecReturn: DataSpec = dataSpec
-        var resolved = false
-        runBlocking(Dispatchers.IO) {
-            if (mediaId.contains(MERGING_DATA_TYPE.VIDEO)) {
-                val id = mediaId.removePrefix(MERGING_DATA_TYPE.VIDEO)
-                streamRepository.getNewFormat(id).lastOrNull()?.let {
-                    val videoUrl = it.videoUrl
-                    if (videoUrl != null && it.expiredTime > now()) {
-                        Logger.d("Stream", "Video from format")
-                        val is403Url = dataSpec.position == 0L &&
-                            kotlinx.coroutines.withTimeoutOrNull(2000L) { streamRepository.is403Url(videoUrl).firstOrNull() } == true
-                        Logger.d("Stream", "is 403 $is403Url")
-                        if (!is403Url) {
-                            dataSpecReturn = dataSpec.withUri(videoUrl.toUri()).subrange(dataSpec.uriPositionOffset, chunkLength)
-                            resolved = true
-                            return@runBlocking
-                        }
+            val fresh = streamRepository.getStream(dataStoreManager, videoId, isDownloading = false, isVideo = isVideo)
+                .lastOrNull() ?: return@runBlocking null
+            // Media3 caches byte ranges under the media id. Mixing the start of an
+            // old AAC file with the rest of a new Opus file corrupts both playback
+            // and seeking. Keep full offline copies and leave downloadCache alone.
+            if (!LiveStreamRegistry.isLive(videoId) && cached != null) {
+                val current = streamRepository.getNewFormat(mediaId).lastOrNull()
+                if (current != null && current.itag != cached.itag) {
+                    if (!playerCache.isFullyCached(mediaId, 0L)) playerCache.removeResource(mediaId)
+                    if (dataSpec.position != 0L) {
+                        // An offset in the old container is meaningless in the new one.
+                        // The player's existing source retry reopens at the saved time.
+                        throw ParserException.createForMalformedContainer("Stream format changed during playback", null)
                     }
                 }
-                streamRepository
-                    .getStream(
-                        dataStoreManager,
-                        id,
-                        isDownloading = false,
-                        isVideo = true,
-                    ).lastOrNull()
-                    ?.let {
-                        Logger.d("Stream", "Video")
-                        dataSpecReturn = dataSpec.withUri(it.toUri()).subrange(dataSpec.uriPositionOffset, chunkLength)
-                        resolved = true
-                    }
-            } else {
-                streamRepository.getNewFormat(mediaId).lastOrNull()?.let {
-                    val audioUrl = it.audioUrl
-                    if (audioUrl != null && it.expiredTime > now()) {
-                        Logger.d("Stream", "Audio from format")
-                        val is403Url = dataSpec.position == 0L &&
-                            kotlinx.coroutines.withTimeoutOrNull(2000L) { streamRepository.is403Url(audioUrl).firstOrNull() } == true
-                        Logger.d("Stream", "is 403 $is403Url")
-                        if (!is403Url) {
-                            dataSpecReturn = dataSpec.withUri(audioUrl.toUri()).subrange(dataSpec.uriPositionOffset, chunkLength)
-                            resolved = true
-                            return@runBlocking
-                        }
-                    }
-                }
-                streamRepository
-                    .getStream(
-                        dataStoreManager,
-                        mediaId,
-                        isDownloading = false,
-                        isVideo = false,
-                    ).lastOrNull()
-                    ?.let {
-                        Logger.d("Stream", "Audio")
-                        dataSpecReturn = dataSpec.withUri(it.toUri()).subrange(dataSpec.uriPositionOffset, chunkLength)
-                        resolved = true
-                    }
             }
+            fresh
         }
         // getStream above is where a live broadcast is first recognised. Its HLS playlist URL must
         // not be read as a file, so this source fails and the track is rebuilt as HLS.
         if (LiveStreamRegistry.isLive(videoId)) throw LiveStreamDetectedException(videoId)
-        if (!resolved) {
+        if (resolvedUrl.isNullOrBlank()) {
             Logger.e("Stream", "Failed to resolve stream URL for $mediaId")
             throw java.io.IOException("Failed to resolve stream URL for $mediaId")
         }
-        return@Factory dataSpecReturn
+        return@Factory dataSpec.withUri(resolvedUrl.toUri())
     }
 }
 
@@ -544,7 +493,7 @@ private fun provideCacheDataSource(
         ).setCacheWriteDataSinkFactory(null)
         .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
 
-/** The network underneath every player source: OkHttp behind the user's proxy, with header logging. */
+/** Media URLs are signed and may carry identifying data. Do not log HTTP requests here. */
 @UnstableApi
 private fun provideHttpDataSourceFactory(
     context: Context,
@@ -557,14 +506,8 @@ private fun provideHttpDataSourceFactory(
                 .Builder()
                 .connectTimeout(30.seconds)
                 .readTimeout(30.seconds)
-                .proxy(
-                    proxy,
-                ).addInterceptor(
-                    HttpLoggingInterceptor()
-                        .apply {
-                            level = HttpLoggingInterceptor.Level.HEADERS
-                        },
-                ).build(),
+                .proxy(proxy)
+                .build(),
         ),
     )
 

@@ -358,29 +358,24 @@ data class PageIdToken(
 )
 
 fun AccountSwitcherEndpointResponse.toListAccountInfo(): List<AccountInfo> {
-    if (this.code == "SUCCESS" && this.data != null) {
-        val list = mutableListOf<AccountInfo>()
-        this.data.contents
-            ?.firstOrNull()
-            ?.accountSectionListRenderer
-            ?.contents
-            ?.firstOrNull()
-            ?.accountItemSectionRenderer
-            ?.contents
-            ?.forEach { content ->
-                content?.accountItem?.let { accountItem ->
-                    accountItem
-                        .toAccountInfo(
-                            email =
-                                accountItem.channelHandle
-                                    ?.simpleText ?: "",
-                        )?.let {
-                            list.add(it)
-                        }
-                }
+    if (code != "SUCCESS" || data == null) return emptyList()
+    // The menu can repeat the same channels. Use it only if the top-level switcher is absent.
+    val items =
+        data.contents.orEmpty().accountItems().ifEmpty {
+            data.actions.orEmpty().flatMap { action ->
+                action?.getMultiPageMenuAction?.menu?.multiPageMenuRenderer?.sections.orEmpty().accountItems()
             }
-        return list
-    } else {
-        return emptyList()
-    }
+        }
+    // Sign-in activates the first entry. Keep the server's order when no selection is marked.
+    return items
+        .filterNot { it.isDisabled == true }
+        .sortedByDescending { it.isSelected == true }
+        .mapNotNull { it.toAccountInfo(email = it.channelHandle?.simpleText.orEmpty()) }
 }
+
+private fun List<AccountSwitcherSection?>.accountItems(): List<AccountItem> =
+    flatMap { section ->
+        section?.accountSectionListRenderer?.contents.orEmpty().flatMap { group ->
+            group?.accountItemSectionRenderer?.contents.orEmpty().mapNotNull { it?.accountItem }
+        }
+    }

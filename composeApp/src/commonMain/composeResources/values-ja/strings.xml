@@ -1005,5 +1005,6 @@
     <string name="lyrics_translation_on_device">端末内で翻訳 · Google</string>
     <string name="rendition_audio">音楽</string>
     <string name="rendition_mv">MV</string>
+    <string name="official_app_playback">YouTube Music 公式アプリで開く</string>
     <string name="official_web_playback">公式YouTube Musicで再生（Webモード）</string>
 </resources>

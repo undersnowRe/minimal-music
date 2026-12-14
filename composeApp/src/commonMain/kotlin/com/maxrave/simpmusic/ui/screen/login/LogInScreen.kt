@@ -75,6 +75,7 @@ import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -99,6 +100,14 @@ import simpmusic.composeapp.generated.resources.loading
 import simpmusic.composeapp.generated.resources.log_in
 import simpmusic.composeapp.generated.resources.login_failed
 import simpmusic.composeapp.generated.resources.login_success
+
+private fun isMusicHomeRedirect(url: String): Boolean {
+    val destination = url.substringBefore('#').substringBefore('?').trimEnd('/')
+    val origin = Config.YOUTUBE_MUSIC_MAIN_URL.trimEnd('/')
+    return listOf(origin, "$origin:443").any { base ->
+        destination == base || destination == "$base/home" || destination == "$base/browse/FEmusic_home"
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -139,6 +148,20 @@ fun LoginScreen(
         }
     }
 
+    fun completeLogin(validate: suspend () -> Boolean) {
+        if (completingLogin) return
+        completingLogin = true
+        coroutineScope.launch {
+            if (validate()) {
+                viewModel.makeToast(getString(Res.string.login_success))
+                navController.navigateUp()
+            } else {
+                completingLogin = false
+                viewModel.makeToast(getString(Res.string.login_failed))
+            }
+        }
+    }
+
     // Android still hosts this in aboveContent (above its WebView). Desktop hosts it outside the
     // browser panel, so replacing PlatformWebView does not strand the existing developer button.
     val manualLogin: @Composable () -> Unit = {
@@ -146,15 +169,7 @@ fun LoginScreen(
             DevLogInBottomSheet(
                 onDismiss = { devLoginSheet = false },
                 onDone = { cookie ->
-                    coroutineScope.launch {
-                        val success = settingsViewModel.addAccount(cookie)
-                        if (success) {
-                            viewModel.makeToast(getString(Res.string.login_success))
-                            navController.navigateUp()
-                        } else {
-                            viewModel.makeToast(getString(Res.string.login_failed))
-                        }
-                    }
+                    completeLogin { settingsViewModel.addAccount(cookie) }
                 },
                 type = DevLogInType.YouTube,
             )
@@ -219,7 +234,6 @@ fun LoginScreen(
                     )
                 }
             } else {
-                // WebView for YouTube Music login, unchanged on Android.
                 PlatformWebView(
                     state,
                     Config.LOG_IN_URL,
@@ -228,28 +242,19 @@ fun LoginScreen(
                     },
                     clearCookies = true,
                 ) { url ->
-                    val finishedAtMusicHome = url.substringBefore('#').substringBefore('?').trimEnd('/') ==
-                        Config.YOUTUBE_MUSIC_MAIN_URL.trimEnd('/')
-                    if (finishedAtMusicHome && !completingLogin) {
-                        completingLogin = true
-                        coroutineScope.launch {
-                            val success =
-                                createWebViewCookieManager()
-                                    .getCookie(url)
-                                    .takeIf {
-                                        it.isNotEmpty()
-                                    }?.let {
-                                        settingsViewModel.addAccount(it)
-                                    } ?: false
-
-                            if (success) {
-                                createWebViewCookieManager().removeAllCookies()
-                                viewModel.makeToast(getString(Res.string.login_success))
-                                navController.navigateUp()
-                            } else {
-                                completingLogin = false
-                                viewModel.makeToast(getString(Res.string.login_failed))
+                    if (!devLoginSheet && isMusicHomeRedirect(url)) {
+                        completeLogin {
+                            val manager = createWebViewCookieManager()
+                            val initial = manager.getCookie(Config.YOUTUBE_MUSIC_MAIN_URL)
+                            var success = settingsViewModel.addAccount(initial)
+                            if (!success) {
+                                // A redirect can finish before the WebView commits its cookies.
+                                delay(750)
+                                val updated = manager.getCookie(Config.YOUTUBE_MUSIC_MAIN_URL)
+                                success = updated != initial && settingsViewModel.addAccount(updated)
                             }
+                            if (success) manager.removeAllCookies()
+                            success
                         }
                     }
                 }
@@ -284,7 +289,7 @@ fun LoginScreen(
             },
             actions = {
                 IconButton(
-                    enabled = browserState?.importingId == null,
+                    enabled = !completingLogin && browserState?.importingId == null,
                     onClick = {
                         devLoginSheet = true
                     },

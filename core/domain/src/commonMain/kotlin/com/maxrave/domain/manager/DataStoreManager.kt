@@ -6,6 +6,15 @@ import com.maxrave.domain.data.player.EightDDirection
 import com.maxrave.domain.data.player.ReverbPreset
 import kotlinx.coroutines.flow.Flow
 
+/** These fields belong to one Google account and must always be read together for playback. */
+data class YouTubeSession(
+    val cookie: String?,
+    val pageId: String?,
+    val authUser: Int,
+) {
+    override fun toString(): String = "YouTubeSession(redacted)"
+}
+
 interface DataStoreManager {
     val appVersion: Flow<String>
 
@@ -71,6 +80,7 @@ interface DataStoreManager {
     )
 
     val loggedIn: Flow<String>
+    val youTubeSession: Flow<YouTubeSession>
     val cookie: Flow<String>
     val pageId: Flow<String>
     val authUser: Flow<Int>

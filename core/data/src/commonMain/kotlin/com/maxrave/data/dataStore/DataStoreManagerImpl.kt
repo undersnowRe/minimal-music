@@ -16,6 +16,7 @@ import com.maxrave.domain.data.player.ReverbPreset
 import com.maxrave.domain.data.player.EightDDirection
 import com.maxrave.domain.data.player.EightDEffect
 import com.maxrave.domain.manager.DataStoreManager
+import com.maxrave.domain.manager.YouTubeSession
 import com.maxrave.domain.manager.DataStoreManager.Values.AI_PROVIDER_GEMINI
 import com.maxrave.domain.manager.DataStoreManager.Values.FALSE
 import com.maxrave.domain.manager.DataStoreManager.Values.GITHUB
@@ -206,6 +207,16 @@ internal class DataStoreManagerImpl(
     override val loggedIn: Flow<String> =
         settingsDataStore.data.map { preferences ->
             preferences[LOGGED_IN] ?: FALSE
+        }
+
+    override val youTubeSession: Flow<YouTubeSession> =
+        settingsDataStore.data.map { preferences ->
+            val cookie = preferences[COOKIE]?.takeIf { it.isNotBlank() }
+            YouTubeSession(
+                cookie = cookie,
+                pageId = if (cookie == null) null else preferences[PAGE_ID]?.takeIf { it.isNotBlank() },
+                authUser = if (cookie == null) 0 else preferences[AUTH_USER] ?: 0,
+            )
         }
 
     override val cookie: Flow<String> =

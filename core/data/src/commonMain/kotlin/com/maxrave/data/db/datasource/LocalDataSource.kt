@@ -2,6 +2,8 @@ package com.maxrave.data.db.datasource
 
 import DatabaseDao
 import com.maxrave.data.db.MusicDatabase
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import com.maxrave.data.librarysync.SyncChangeRecorder
 import com.maxrave.data.librarysync.SyncKind
 import com.maxrave.data.librarysync.newSyncId
@@ -542,11 +544,32 @@ internal class LocalDataSource(
         offset,
     )
 
-    suspend fun insertNewFormat(format: NewFormatEntity) = databaseDao.insertNewFormat(format)
+    // Short DB operations only. A request may complete after an account switch, so
+    // its version must be checked under the same lock as session publication.
+    private val streamLock = Mutex()
+    private var sessionReady = false
 
-    suspend fun getNewFormat(videoId: String) = databaseDao.getNewFormat(videoId)
+    suspend fun activateStreamSession(publish: () -> Unit) = streamLock.withLock {
+        databaseDao.expireStreamUrls()
+        publish()
+        sessionReady = true
+    }
 
-    suspend fun updateNewFormat(newFormatEntity: NewFormatEntity) = databaseDao.updateNewFormat(newFormatEntity)
+    suspend fun insertNewFormat(format: NewFormatEntity, stillCurrent: () -> Boolean = { true }) =
+        streamLock.withLock {
+            if (sessionReady && stillCurrent()) databaseDao.insertNewFormat(format)
+        }
+
+    suspend fun getNewFormat(videoId: String) = streamLock.withLock {
+        if (sessionReady) databaseDao.getNewFormat(videoId) else null
+    }
+
+    suspend fun updateNewFormat(previous: NewFormatEntity, updated: NewFormatEntity, stillCurrent: () -> Boolean) =
+        streamLock.withLock {
+            if (sessionReady && stillCurrent() && databaseDao.getNewFormat(previous.videoId) == previous) {
+                databaseDao.updateNewFormat(updated)
+            }
+        }
 
     suspend fun getNewFormatAsFlow(videoId: String) = databaseDao.getNewFormatAsFlow(videoId)
 

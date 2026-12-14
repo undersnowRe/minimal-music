@@ -1194,5 +1194,6 @@
     <string name="lyrics_translation_on_device">On-device translation · Google</string>
     <string name="rendition_audio">Audio</string>
     <string name="rendition_mv">MV</string>
+    <string name="official_app_playback">Open in the YouTube Music app</string>
     <string name="official_web_playback">Play in official YouTube Music (Web mode)</string>
 </resources>

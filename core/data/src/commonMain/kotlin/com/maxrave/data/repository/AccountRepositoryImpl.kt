@@ -7,8 +7,8 @@ import com.maxrave.domain.data.model.account.AccountInfo
 import com.maxrave.domain.repository.AccountRepository
 import com.maxrave.kotlinytmusicscraper.YouTube
 import com.maxrave.logger.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -24,14 +24,14 @@ internal class AccountRepositoryImpl(
 
     override fun getAccountInfo(cookie: String): Flow<List<AccountInfo>> =
         flow {
-            youTube.cookie = cookie
-            delay(1000)
+            // Validation uses only this request's cookie. Keep ongoing playback on the active account.
             youTube
                 .getAccountListWithPageId(cookie)
                 .onSuccess {
                     emit(it.map { account -> account.toDomainAccountInfo() })
                 }.onFailure {
-                    Logger.e(TAG, "getAccountInfo: ${it.message}", it)
+                    if (it is CancellationException) throw it
+                    Logger.w(TAG, "Account validation failed")
                     emit(emptyList())
                 }
         }.flowOn(Dispatchers.IO)

@@ -7,7 +7,10 @@ import com.maxrave.domain.data.model.radiobuilder.RadioSeed
 import com.maxrave.kotlinytmusicscraper.YouTube.Companion.DEFAULT_VISITOR_DATA
 import com.maxrave.kotlinytmusicscraper.extension.toListFormat
 import com.maxrave.kotlinytmusicscraper.extractor.ExtractSource
-import com.maxrave.kotlinytmusicscraper.extractor.contentLengthOf
+import com.maxrave.kotlinytmusicscraper.extractor.PlaybackUnavailable
+import com.maxrave.kotlinytmusicscraper.extractor.isMediaUrl
+import com.maxrave.kotlinytmusicscraper.extractor.requirePlayable
+import com.maxrave.kotlinytmusicscraper.extractor.resolveUrls
 import com.maxrave.kotlinytmusicscraper.extractor.orderByAudioTrack
 import com.maxrave.kotlinytmusicscraper.models.AccountInfo
 import com.maxrave.kotlinytmusicscraper.models.AlbumItem
@@ -185,26 +188,14 @@ class YouTube {
             ytMusic.dataSyncId = value
         }
 
-    /**
-     * Set cookie and authentication header for client (for log in option)
-     */
-    var cookie: String?
-        get() = ytMusic.cookie
-        set(value) {
-            ytMusic.cookie = value
-        }
+    fun expectSession() = ytMusic.expectSession()
 
-    var pageId: String?
-        get() = ytMusic.pageId
-        set(value) {
-            ytMusic.pageId = value
-        }
+    fun setSession(cookie: String?, pageId: String?, authUser: Int) = ytMusic.setSession(cookie, pageId, authUser)
 
-    var authUser: Int
-        get() = ytMusic.authUser
-        set(value) {
-            ytMusic.authUser = value
-        }
+    val sessionVersion: Long get() = ytMusic.sessionVersion
+    val cookie: String? get() = ytMusic.cookie
+    val pageId: String? get() = ytMusic.pageId
+    val authUser: Int get() = ytMusic.authUser
 
     /**
      * TIDAL credentials, backed by [Ytmusic]. Set by the data layer from cached remote config.
@@ -1436,8 +1427,8 @@ class YouTube {
                     ?: ytInitialData.responseContext.webResponseContextExtensionData
                         ?.ytConfigData
                         ?.visitorData
-            Logger.d(TAG, "Visitor Data $visitorData")
-            Logger.d(TAG, "Playback Tracking $playbackTracking")
+
+
             return Triple(cookie, visitorData ?: this@YouTube.visitorData ?: "", playbackTracking)
         } catch (e: Exception) {
             e.printStackTrace()
@@ -1445,93 +1436,36 @@ class YouTube {
         }
     }
 
-    suspend fun newPipePlayer(
+    private fun newPipePlayer(
         videoId: String,
         tempRes: PlayerResponse,
-        preferredAudioLanguage: String? = null,
-        preferAlternate: Boolean = false,
+        preferredAudioLanguage: String?,
+        preferAlternate: Boolean,
+        directAudioItag: Int?,
+        setLogin: Boolean,
     ): PlayerResponse? {
-        var decodedSigResponse: PlayerResponse?
-        var sigResponse: PlayerResponse?
-        Logger.d(TAG, "YouTube TempRes ${tempRes.playabilityStatus}")
-        if (tempRes.playabilityStatus.status != "OK") {
-            return null
-        } else {
-            sigResponse = tempRes
-        }
-        val streamsList = ytMusic.getNewPipePlayer(videoId, preferAlternate).orderByAudioTrack(preferredAudioLanguage)
-        // Preserve direct HTTPS URLs actually provided by the authenticated, OK player response.
-        // Never add an itag absent from that response.
-
-        decodedSigResponse =
-            sigResponse.copy(
-                streamingData =
-                    sigResponse.streamingData?.copy(
-                        formats =
-                            sigResponse.streamingData.formats?.map { format ->
-                                val url = streamsList.find { it.first == format.itag }?.second ?: format.url?.takeIf { it.startsWith("https://") }
-                                format.copy(
-                                    url = url,
-                                    contentLength = url?.let(::contentLengthOf) ?: format.contentLength,
-                                )
-                            },
-                        adaptiveFormats =
-                            sigResponse.streamingData.adaptiveFormats.map { adaptiveFormats ->
-                                val url = streamsList.find { it.first == adaptiveFormats.itag }?.second ?: adaptiveFormats.url?.takeIf { it.startsWith("https://") }
-                                adaptiveFormats.copy(
-                                    url = url,
-                                    contentLength = url?.let(::contentLengthOf) ?: adaptiveFormats.contentLength,
-                                )
-                            },
-                        hlsManifestUrl = streamsList.firstOrNull { it.first == 96 }?.second ?: sigResponse.streamingData.hlsManifestUrl,
-                    ),
-            )
-        decodedSigResponse =
-            decodedSigResponse.copy(
-                streamingData =
-                    decodedSigResponse.streamingData?.copy(
-                        formats =
-                            decodedSigResponse.streamingData.formats?.let { formats ->
-                                val copy = formats.toMutableList()
-                                streamsList
-                                    .filter {
-                                        isManifestUrl(it.second)
-                                    }.forEach { manifest ->
-                                        copy.add(
-                                            PlayerResponse.StreamingData.Format(
-                                                itag = manifest.first,
-                                                url = manifest.second,
-                                                mimeType = "",
-                                                bitrate = 0,
-                                                width = if (manifest.first == 96) 1920 else 1080,
-                                                height = if (manifest.first == 96) 1080 else 720,
-                                                contentLength = 0,
-                                                quality = "",
-                                                fps = 0,
-                                                qualityLabel = "",
-                                                averageBitrate = 0,
-                                                audioQuality = "",
-                                                approxDurationMs = "",
-                                                audioSampleRate = 0,
-                                                audioChannels = 0,
-                                                loudnessDb = 0.0,
-                                                lastModified = 0,
-                                                signatureCipher = "",
-                                            ),
-                                        )
-                                    }
-                                copy.filter { it.itag != 0 }
-                                copy
-                            },
-                    ),
-            )
-        val formats = decodedSigResponse.streamingData
-        val available = formats?.adaptiveFormats.orEmpty() + formats?.formats.orEmpty()
-        Logger.d(TAG, "YouTube stream candidates for $videoId: ${available.filter { !it.url.isNullOrBlank() }.map { it.itag }}")
-        return decodedSigResponse.takeIf {
-            available.any { format -> !format.url.isNullOrBlank() } ||
-                !formats?.hlsManifestUrl.isNullOrBlank()
-        }
+        val data = tempRes.streamingData ?: return null
+        // A signed playback URL already in the response needs no additional lookup.
+        val direct = directAudioItag != null && !preferAlternate &&
+            (data.formats.orEmpty() + data.adaptiveFormats).any {
+                it.isAudio && it.itag == directAudioItag && it.url?.isMediaUrl() == true &&
+                    (preferredAudioLanguage.isNullOrBlank() || !it.url.contains("xtags="))
+            }
+        val streams =
+            if (direct) {
+                ExtractSource.record(videoId, "YouTube Music")
+                emptyList()
+            } else {
+                ytMusic.getNewPipePlayer(videoId, preferAlternate, setLogin).orderByAudioTrack(preferredAudioLanguage)
+            }
+        val resolved = data.copy(
+            formats = data.formats?.resolveUrls(streams, preferredAudioLanguage, preferAlternate),
+            adaptiveFormats = data.adaptiveFormats.resolveUrls(streams, preferredAudioLanguage, preferAlternate),
+            hlsManifestUrl = data.hlsManifestUrl?.takeIf { it.isMediaUrl() }
+                ?: streams.firstOrNull { it.first == 96 && it.second.isMediaUrl() && isManifestUrl(it.second) }?.second,
+        )
+        if (resolved.formats.isNullOrEmpty() && resolved.adaptiveFormats.isEmpty() && resolved.hlsManifestUrl == null) return null
+        return tempRes.copy(streamingData = resolved, directAudioOnly = direct)
     }
 
     fun isManifestUrl(url: String): Boolean = url.contains(".m3u8") || url.contains(".mpd") || url.contains("manifest")
@@ -1602,6 +1536,7 @@ class YouTube {
         noLogIn: Boolean = false,
         preferredAudioLanguage: String? = null,
         preferAlternate: Boolean = false,
+        directAudioItag: Int? = null,
     ): Result<Triple<String?, PlayerResponse, MediaType>> =
         runCatching {
             val cpn =
@@ -1616,6 +1551,7 @@ class YouTube {
                     }.joinToString("")
 
             var decodedSigResponse: PlayerResponse? = null
+            val initialSession = sessionVersion
             val tempRes =
                 ytMusic
                     .player(
@@ -1623,6 +1559,7 @@ class YouTube {
                         videoId,
                         playlistId,
                         cpn,
+                        setLogin = !noLogIn,
                         signatureTimestamp =
                             run {
                                 val today = Clock.System.todayIn(TimeZone.UTC)
@@ -1687,9 +1624,8 @@ class YouTube {
                         )
                     }
 
-            // A live broadcast has no fixed-length formats to decode: it plays from one HLS
-            // playlist. videoDetails is present even on a response this client was refused, so the
-            // check comes before anything that requires an OK status.
+            tempRes.requirePlayable(videoId)
+            if (!noLogIn && initialSession != sessionVersion) throw PlaybackUnavailable("SESSION_CHANGED")
             if (tempRes.videoDetails?.isLive == true) {
                 // tempRes carries an hlsManifestUrl of its own, and it is deliberately not used: the
                 // web clients' live playlists load, but every segment is refused with 403.
@@ -1700,7 +1636,8 @@ class YouTube {
                 return@runCatching Triple(cpn, tempRes.asLiveStream(liveHlsUrl), MediaType.Video)
             }
 
-            val response = newPipePlayer(videoId, tempRes, preferredAudioLanguage, preferAlternate)
+            val response = newPipePlayer(videoId, tempRes, preferredAudioLanguage, preferAlternate, directAudioItag, !noLogIn)
+            if (!noLogIn && initialSession != sessionVersion) throw PlaybackUnavailable("SESSION_CHANGED")
             if (response != null) {
                 decodedSigResponse = response
                 Logger.d(TAG, "YouTube Player found URL")
@@ -1723,6 +1660,10 @@ class YouTube {
                 ),
                 thumbnails,
             )
+        }.recoverCatching { error ->
+            val status = (error as? io.ktor.client.plugins.ClientRequestException)?.response?.status?.value
+            if (status == 401 || status == 403 || status == 429) throw PlaybackUnavailable("HTTP_$status")
+            throw error
         }
 
     suspend fun updateWatchTime(
@@ -1777,9 +1718,6 @@ class YouTube {
         cpn: String,
         playlistId: String?,
     ): Result<Pair<Int, Float>> {
-        Logger.d(TAG, "playbackUrl $playbackUrl")
-        Logger.d(TAG, "atrUrl $atrUrl")
-        Logger.d(TAG, "watchtimeUrl $watchtimeUrl")
         return runCatching {
             ytMusic.initPlayback(playbackUrl, cpn, null, playlistId).status.value.let { status ->
                 if (status == 204) {
@@ -2037,9 +1975,7 @@ class YouTube {
         runCatching {
             ytMusic
                 .accountMenu(customCookie, WEB_REMIX)
-                .apply {
-                    Logger.d(TAG, this.bodyAsText())
-                }.body<AccountMenuResponse>()
+                .body<AccountMenuResponse>()
                 .actions[0]
                 .openPopupAction.popup.multiPageMenuRenderer.header
                 ?.activeAccountHeaderRenderer
@@ -2054,7 +1990,7 @@ class YouTube {
                     .bodyAsText()
                     .removePrefix(")]}'\n")
             val accountSwitcherEndpointResponse = ytMusic.normalJson.decodeFromString<AccountSwitcherEndpointResponse>(res)
-            Logger.d(TAG, "Account List Response: $accountSwitcherEndpointResponse")
+
             accountSwitcherEndpointResponse.toListAccountInfo()
         }
 
