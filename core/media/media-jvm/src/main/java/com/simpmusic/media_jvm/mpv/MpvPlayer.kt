@@ -248,6 +248,7 @@ class MpvPlayer private constructor(
             // not a failure worth warning about on every handle. Platforms using a stock libmpv
             // (Windows, macOS) do have it, and there it still gets turned off.
             optionalOption("ytdl", "no")
+            disableWindowsScripts { name, value -> optionalOption(name, value) }
             // Keep the core alive across end-of-file so one handle can be reloaded, and so EOF
             // surfaces as MPV_EVENT_END_FILE instead of MPV_EVENT_SHUTDOWN.
             option("idle", "yes")

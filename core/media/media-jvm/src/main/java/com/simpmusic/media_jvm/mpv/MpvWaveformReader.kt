@@ -214,6 +214,7 @@ internal object MpvWaveformReader {
             option("terminal", "no")
             // Absent from lua-less builds, where it is off anyway.
             lib.mpv_set_option_string(ctx, "ytdl", "no")
+            disableWindowsScripts { name, value -> lib.mpv_set_option_string(ctx, name, value) }
             option("vid", "no")
             option("vo", "null")
             if (!option("ao", "pcm")) return false

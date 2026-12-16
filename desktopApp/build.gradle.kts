@@ -616,6 +616,11 @@ tasks.register("buildWindowsMsix") {
     dependsOn(conveyorMakeWindowsMsix)
 }
 
+// jlink output must match the launcher even when switching JDK architectures in place.
+tasks.matching { it.name == "createRuntimeImage" }.configureEach {
+    inputs.property("runtimeArchitecture", System.getProperty("os.arch"))
+}
+
 tasks.withType<AbstractJPackageTask>().configureEach {
     notCompatibleWithConfigurationCache("Compose Desktop JPackage tasks are not yet compatible with configuration cache")
 }
