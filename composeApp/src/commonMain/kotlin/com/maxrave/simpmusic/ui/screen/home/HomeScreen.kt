@@ -280,7 +280,7 @@ fun HomeScreen(
         remember(homeData, accountInfo, recentShelf) {
             val accountName = accountInfo?.first
             val shelves =
-                if (recentShelf != null && getPlatform() == Platform.Android) {
+                if (recentShelf != null && getPlatform() in setOf(Platform.Android, Platform.Desktop)) {
                     listOf(recentShelf) + homeData.filter { it != recentShelf }
                 } else {
                     homeData
@@ -634,8 +634,8 @@ fun HomeScreen(
                                     // Android drops the 8dp over each section's title: the list's own 8dp
                                     // spacing already separates it from the shelf above.
                                     if (getPlatform() != Platform.Android) Spacer(modifier = Modifier.height(8.dp))
-                                    if (getPlatform() == Platform.Android &&
-                                        recentShelf != null && item.title == recentShelf.title
+                                    if ((getPlatform() == Platform.Desktop && index == 0) ||
+                                        (getPlatform() == Platform.Android && recentShelf != null && item.title == recentShelf.title)
                                     ) {
                                         HomeItem(
                                             homeViewModel = viewModel,

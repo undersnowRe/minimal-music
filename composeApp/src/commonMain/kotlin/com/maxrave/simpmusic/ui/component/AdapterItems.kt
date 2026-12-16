@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -166,8 +167,10 @@ fun HomeItem(
     Column {
         HomeSectionHeader(data = data, navController = navController, onPlayAll = { homeViewModel.playAll(data) })
         if (compactGrid) {
-            Column(modifier = Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                data.contents.filterNotNull().take(8).chunked(2).forEach { cards ->
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val columns = if (getPlatform() == Platform.Desktop) (maxWidth / 216.dp).toInt().coerceIn(1, 6) else 2
+                Column(modifier = Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                data.contents.filterNotNull().take(maxOf(8, columns * 2)).chunked(columns).forEach { cards ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         cards.forEach { card ->
                             HomeContentCard(
@@ -178,9 +181,10 @@ fun HomeItem(
                                 compactModifier = Modifier.weight(1f),
                             )
                         }
-                        if (cards.size == 1) Spacer(Modifier.weight(1f))
+                        repeat(columns - cards.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
+            }
             }
         } else {
         LazyRow(
