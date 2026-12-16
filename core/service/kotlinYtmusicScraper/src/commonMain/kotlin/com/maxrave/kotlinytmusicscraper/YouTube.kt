@@ -1215,7 +1215,13 @@ class YouTube {
                         it?.videoPrimaryInfoRenderer != null
                     }?.videoPrimaryInfoRenderer
             val returnYouTubeDislikeResponse =
-                ytMusic.returnYouTubeDislike(videoId).body<ReturnYouTubeDislikeResponse>()
+                if (videoId.isBlank()) {
+                    ReturnYouTubeDislikeResponse()
+                } else {
+                    runCatching {
+                        ytMusic.returnYouTubeDislike(videoId).body<ReturnYouTubeDislikeResponse>()
+                    }.getOrDefault(ReturnYouTubeDislikeResponse())
+                }
             return@runCatching SongInfo(
                 videoId = videoId,
                 author =
