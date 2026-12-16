@@ -332,8 +332,8 @@ val mpvCacheDir = layout.buildDirectory.dir("mpv-cache")
 // API 2.5; MpvLibrary.kt was written against 2.2 and only guards the major.
 // mpv's own tagged release — the source of the macOS slices.
 val mpvVersion = "0.41.0"
-val mpvWinBuildTag = "20260610"
-val mpvWinBuildSuffix = "20260610-git-304426c"
+val mpvWinBuildTag = "20261210"
+val mpvWinBuildSuffix = "20261210-git-afd386480c"
 // Linux has no upstream pin: that slice is compiled from source by
 // scripts/mpv-linux/Dockerfile, which pins mpv, FFmpeg and libplacebo itself.
 
@@ -591,6 +591,12 @@ fun extractWindowsMpvSlice(
         archive,
         logPrefix = "mpv-multi",
     )
+    val expectedHash = when (arch) {
+        "aarch64" -> "2d6c2be4386b90a7f93340df0382272b16769849e1002a055a85dbc7a31786d9"
+        "x86_64" -> "9f7cb0c52e4e1297aa5ab2e33fe59273b81646a8d93b9361042d8d4c875d3af5"
+        else -> error("Unsupported mpv architecture: $arch")
+    }
+    check(sha256(archive) == expectedHash) { "Unexpected SHA-256 for ${archive.name}" }
     val extractDir = cache.resolve("mpv-dev-$arch-extract")
     extractDir.deleteRecursively()
     extractDir.mkdirs()

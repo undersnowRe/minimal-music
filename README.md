@@ -1,3 +1,19 @@
+## Windows 版（ytmusic-v18 ベース）
+
+Windows で JDK 21、Android SDK、7-Zip（7z.exe を PATH に追加）を用意し、リポジトリのルートで次を実行します。
+
+```powershell
+# Windows ARM64 の場合。x64 の場合は mpvSetupWindowsX64Ci に変更します。
+.\gradlew.bat :composeApp:mpvSetupWindowsArmCi --no-configuration-cache
+.\gradlew.bat :desktopApp:createDistributable --no-configuration-cache
+```
+
+再生ライブラリのアーキテクチャはビルドに使う JVM に合わせます。配布時は `desktopApp/build/compose/binaries/main/app/SimpMusic` フォルダー全体をコピーし、`SimpMusic.exe` を起動します。
+
+スマホからログインするには、PC の設定で「スマートフォンからサインイン」を開き、同じネットワークの Android 版の設定から「サインインをデスクトップに送信」を選んで QR コードを読み取ります。
+
+以下はベースにした SimpMusic のドキュメントです。
+
 <div align="center"> <img src="https://raw.githubusercontent.com/maxrave-dev/SimpMusic/dev/fastlane/metadata/android/en-US/images/featureGraphic.png"> <h1>SimpMusic</h1>  
 A FOSS YouTube Music client for Android and Desktop with many features from<br>Spotify, SponsorBlock, ReturnYouTubeDislike using Compose Multiplatform to develop.
 <br> 
