@@ -383,6 +383,8 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
             icon = painterResource(Res.drawable.circle_app_icon),
             state = windowState,
             visible = isVisible,
+            // Use the app's own surface edge-to-edge instead of the native Windows title bar.
+            undecorated = true,
             // F11 toggles full screen; Esc leaves it, and only then is the key taken.
             onPreviewKeyEvent = { event ->
                 when {
@@ -399,6 +401,11 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
                 }
             },
         ) {
+            Column(Modifier.fillMaxSize()) {
+                DesktopWindowBar(windowState) {
+                    isVisible = false
+                }
+                Column(Modifier.fillMaxSize().weight(1f)) {
             LaunchedEffect(window) {
                 DesktopFullscreen.attach(windowState)
             }
@@ -532,6 +539,8 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
                 )
                 LibrarySyncLoginPrompt(sharedViewModel)
                 ToastHost()
+            }
+                }
             }
         }
 

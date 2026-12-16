@@ -191,6 +191,8 @@ compose.desktop {
                 listTarget.addAll(
                     listOf(TargetFormat.Dmg, TargetFormat.Msi),
                 )
+            } else if (org.gradle.internal.os.OperatingSystem.current().isWindows) {
+                listTarget.add(TargetFormat.Msi)
             } else {
                 listTarget.addAll(
                     listOf(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.AppImage),
