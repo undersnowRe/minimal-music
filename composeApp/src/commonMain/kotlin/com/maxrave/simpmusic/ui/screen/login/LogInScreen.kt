@@ -101,18 +101,18 @@ import simpmusic.composeapp.generated.resources.log_in
 import simpmusic.composeapp.generated.resources.login_failed
 import simpmusic.composeapp.generated.resources.login_success
 
-private fun isMusicHomeRedirect(url: String): Boolean {
+private fun isMusicPage(url: String): Boolean {
     val destination = url.substringBefore('#').substringBefore('?').trimEnd('/')
     val origin = Config.YOUTUBE_MUSIC_MAIN_URL.trimEnd('/')
     return listOf(origin, "$origin:443").any { base ->
-        destination == base || destination == "$base/home" || destination == "$base/browse/FEmusic_home"
+        destination == base || destination.startsWith("$base/")
     }
 }
 
 private fun hasYouTubeSessionCookie(cookie: String): Boolean =
     cookie.split(';').any { part ->
         val name = part.substringBefore('=').trim()
-        name == "SAPISID" || name == "__Secure-3PAPISID"
+        (name == "SAPISID" || name == "__Secure-3PAPISID") && part.substringAfter('=', "").isNotBlank()
     }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -258,20 +258,24 @@ fun LoginScreen(
                 ) { url ->
                     val manager = createWebViewCookieManager()
                     val currentCookie = manager.getCookie(Config.YOUTUBE_MUSIC_MAIN_URL)
-                    val authenticatedMusicPage =
-                        url.substringBefore('#').substringBefore('?').startsWith("https://music.youtube.com") &&
-                            hasYouTubeSessionCookie(currentCookie)
-                    if (!devLoginSheet && (isMusicHomeRedirect(url) || authenticatedMusicPage)) {
+                    if (!devLoginSheet && isMusicPage(url)) {
                         completeLogin {
-                            var success = settingsViewModel.addAccount(currentCookie)
-                            if (!success) {
-                                // A redirect can finish before the WebView commits its cookies.
-                                delay(750)
-                                val updated = manager.getCookie(Config.YOUTUBE_MUSIC_MAIN_URL)
-                                success = updated.isNotBlank() && settingsViewModel.addAccount(updated)
+                            // CookieManager may commit the session after the final page callback.
+                            var candidate = currentCookie
+                            var attempts = 0
+                            for (poll in 0..20) {
+                                if (hasYouTubeSessionCookie(candidate)) {
+                                    if (settingsViewModel.addAccount(candidate)) {
+                                        manager.removeAllCookies()
+                                        return@completeLogin true
+                                    }
+                                    if (++attempts == 2) break
+                                }
+                                if (poll == 20) break
+                                delay(if (attempts == 0) 250L else 750L)
+                                candidate = manager.getCookie(Config.YOUTUBE_MUSIC_MAIN_URL)
                             }
-                            if (success) manager.removeAllCookies()
-                            success
+                            false
                         }
                     }
                 }

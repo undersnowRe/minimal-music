@@ -21,6 +21,19 @@ private const val TAG = "Extractor"
 private const val LOCAL_TIER = "local"
 
 actual class Extractor {
+    actual fun playerTimestamp(videoId: String): Int? =
+        runCatching { faradayDecoder.getPlayerData(videoId).signatureTimestamp }.getOrNull()
+
+    actual fun resolveSessionAudio(videoId: String, formats: List<com.maxrave.kotlinytmusicscraper.models.response.PlayerResponse.StreamingData.Format>): List<Pair<Int, String>> {
+        if (formats.isEmpty()) return emptyList()
+        return synchronized(ServiceList.YouTube) {
+            val player = NewPipeUtils(newPipeDownloader)
+            formats.mapNotNull { format ->
+                player.getStreamUrl(format, videoId)?.takeIf { it.isMediaUrl() }?.let { format.itag to it }
+            }
+        }
+    }
+
     private var newPipeDownloader = NewPipeDownloaderImpl(proxy = null)
     private var braveNewPipeDownloader = BraveNewPipeDownloaderImpl(proxy = null)
     private val faradayDecoder = FaradayJsDecoder()

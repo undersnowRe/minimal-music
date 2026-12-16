@@ -197,6 +197,7 @@ class Ytmusic {
         }
 
     private val extractor = Extractor()
+    internal fun playerTimestamp(videoId: String) = extractor.playerTimestamp(videoId)
 
     init {
         extractor.init()
@@ -278,6 +279,9 @@ class Ytmusic {
         userAgent(client.userAgent)
         parameter("prettyPrint", false)
     }
+
+    internal fun resolveSessionAudio(videoId: String, formats: List<com.maxrave.kotlinytmusicscraper.models.response.PlayerResponse.StreamingData.Format>) =
+        extractor.resolveSessionAudio(videoId, formats)
 
     fun getNewPipePlayer(videoId: String, preferAlternate: Boolean, setLogin: Boolean): List<Pair<Int, String>> {
         val account = if (setLogin) session.value?.identity else null

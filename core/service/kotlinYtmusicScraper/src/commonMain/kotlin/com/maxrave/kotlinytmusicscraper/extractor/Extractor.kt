@@ -5,6 +5,10 @@ import com.maxrave.kotlinytmusicscraper.models.SongItem
 import com.maxrave.kotlinytmusicscraper.models.response.DownloadProgress
 
 expect class Extractor() {
+    fun playerTimestamp(videoId: String): Int?
+
+    fun resolveSessionAudio(videoId: String, formats: List<com.maxrave.kotlinytmusicscraper.models.response.PlayerResponse.StreamingData.Format>): List<Pair<Int, String>>
+
     fun init()
 
     fun mergeAudioVideoDownload(filePath: String): DownloadProgress

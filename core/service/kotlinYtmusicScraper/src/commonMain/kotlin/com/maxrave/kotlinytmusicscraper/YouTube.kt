@@ -1456,7 +1456,14 @@ class YouTube {
                 ExtractSource.record(videoId, "YouTube Music")
                 emptyList()
             } else {
-                ytMusic.getNewPipePlayer(videoId, preferAlternate, setLogin).orderByAudioTrack(preferredAudioLanguage)
+                val extracted = ytMusic.getNewPipePlayer(videoId, preferAlternate, setLogin)
+                if (setLogin && extracted.isEmpty()) {
+                    val offered = data.adaptiveFormats.filter { it.isAudio && !it.signatureCipher.isNullOrBlank() }
+                        .sortedByDescending { it.itag == directAudioItag }.take(3)
+                    val decoded = ytMusic.resolveSessionAudio(videoId, offered)
+                    Logger.d(TAG, "$videoId: authorized audio candidates=${offered.size}, resolved=${decoded.size}")
+                    decoded
+                } else extracted.orderByAudioTrack(preferredAudioLanguage)
             }
         val resolved = data.copy(
             formats = data.formats?.resolveUrls(streams, preferredAudioLanguage, preferAlternate),
@@ -1561,7 +1568,7 @@ class YouTube {
                         cpn,
                         setLogin = !noLogIn,
                         signatureTimestamp =
-                            run {
+                            (if (!noLogIn && !cookie.isNullOrBlank()) ytMusic.playerTimestamp(videoId) else null) ?: run {
                                 val today = Clock.System.todayIn(TimeZone.UTC)
                                 val epoch =
                                     Instant

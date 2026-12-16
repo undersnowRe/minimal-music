@@ -25,15 +25,22 @@ internal class AccountRepositoryImpl(
     override fun getAccountInfo(cookie: String): Flow<List<AccountInfo>> =
         flow {
             // Validation uses only this request's cookie. Keep ongoing playback on the active account.
-            youTube
-                .getAccountListWithPageId(cookie)
-                .onSuccess {
-                    emit(it.map { account -> account.toDomainAccountInfo() })
-                }.onFailure {
+            val accounts = youTube.getAccountListWithPageId(cookie).getOrElse {
+                if (it is CancellationException) throw it
+                Logger.w(TAG, "Account switcher failed: ${it::class.simpleName}")
+                emptyList()
+            }
+            val verified = accounts.ifEmpty {
+                // The switcher and active account menu are separate first-party endpoints.
+                // Only accept a server-confirmed identity for the same candidate session.
+                val active = youTube.accountInfo(cookie).getOrElse {
                     if (it is CancellationException) throw it
-                    Logger.w(TAG, "Account validation failed")
-                    emit(emptyList())
+                    Logger.w(TAG, "Account menu failed: ${it::class.simpleName}")
+                    null
                 }
+                listOfNotNull(active?.takeIf { it.name.isNotBlank() && it.email.isNotBlank() })
+            }
+            emit(verified.map { it.toDomainAccountInfo() })
         }.flowOn(Dispatchers.IO)
 
     override fun insertGoogleAccount(googleAccountEntity: GoogleAccountEntity) =

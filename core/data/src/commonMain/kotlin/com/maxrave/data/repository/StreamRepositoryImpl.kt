@@ -44,11 +44,14 @@ internal class StreamRepositoryImpl(
 
     private fun rankedAudio(response: PlayerResponse, itag: Int?): List<PlayerResponse.StreamingData.Format> {
         val formats = (response.streamingData?.formats.orEmpty() + response.streamingData?.adaptiveFormats.orEmpty())
-            .filter { it.isAudio && it.url?.startsWith("https://") == true }
+            .filter { it.url?.startsWith("https://") == true &&
+                (it.isAudio || (it.mimeType.startsWith("video/mp4") &&
+                    (it.audioChannels ?: 0) > 0 && it.mimeType.contains("mp4a", ignoreCase = true))) }
         val twin = ITAG.highQualityTwinOf(itag)
         return formats.sortedWith(
             compareBy<PlayerResponse.StreamingData.Format> {
                 when {
+                    !it.isAudio -> 3
                     it.itag == itag -> 0
                     twin != null && it.itag == twin -> 1
                     else -> 2

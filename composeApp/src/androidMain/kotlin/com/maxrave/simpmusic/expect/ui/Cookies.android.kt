@@ -78,14 +78,44 @@ actual fun PlatformWebView(
                 )
             webViewClient =
                 object : WebViewClient() {
-                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-                        isGoogleSignIn && request.isForMainFrame && !request.url.isGoogleSignInPage()
+                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                        if (!isGoogleSignIn || !request.isForMainFrame) return false
+                        val blocked = !request.url.isGoogleSignInPage()
+                        if (blocked) {
+                            android.widget.Toast.makeText(view.context, "ログイン先を確認できないため移動を停止しました", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                        traceLogin(view, "redirect blocked=$blocked", request.url)
+                        return blocked
+                    }
+
+                    private fun traceLogin(view: WebView, event: String, uri: android.net.Uri) {
+                        if (!isGoogleSignIn || (view.context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return
+                        val site = when (uri.host) {
+                            "accounts.google.com" -> "accounts"
+                            "accounts.google.co.jp" -> "accounts-jp"
+                            "accounts.youtube.com" -> "youtube-accounts"
+                            "music.youtube.com" -> "music"
+                            "www.youtube.com" -> "youtube"
+                            else -> "other"
+                        }
+                        android.util.Log.i("YtLoginFlow", "$event site=$site")
+                    }
+
+                    override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+                        traceLogin(view, "network=${error.errorCode} main=${request.isForMainFrame}", request.url)
+                        super.onReceivedError(view, request, error)
+                    }
+
+                    override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: android.webkit.WebResourceResponse) {
+                        traceLogin(view, "http=${errorResponse.statusCode} main=${request.isForMainFrame}", request.url)
+                    }
 
                     override fun onPageFinished(
                         view: WebView?,
                         url: String?,
                     ) {
                         url?.let {
+                            if (view != null) traceLogin(view, "finished", android.net.Uri.parse(it))
                             onPageFinished(it)
                         }
                     }
@@ -317,6 +347,6 @@ private const val SAMSUNG_USER_AGENT =
 private fun android.net.Uri.isGoogleSignInPage(): Boolean {
     val domain = host ?: return false
     return scheme == "https" && (port == -1 || port == 443) &&
-        (domain == "google.com" || domain.endsWith(".google.com") ||
+        (domain == "google.com" || domain.endsWith(".google.com") || domain == "accounts.google.co.jp" ||
             domain == "youtube.com" || domain.endsWith(".youtube.com"))
 }

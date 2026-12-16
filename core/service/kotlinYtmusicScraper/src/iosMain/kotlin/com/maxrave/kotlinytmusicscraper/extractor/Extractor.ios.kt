@@ -5,6 +5,10 @@ import com.maxrave.kotlinytmusicscraper.models.SongItem
 import com.maxrave.kotlinytmusicscraper.models.response.DownloadProgress
 
 actual class Extractor {
+    actual fun playerTimestamp(videoId: String): Int? = null
+
+    actual fun resolveSessionAudio(videoId: String, formats: List<com.maxrave.kotlinytmusicscraper.models.response.PlayerResponse.StreamingData.Format>): List<Pair<Int, String>> = emptyList()
+
     actual fun init() {
     }
 
