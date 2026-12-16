@@ -51,7 +51,9 @@ import com.maxrave.domain.data.type.MonthlyRecapItem
 import com.maxrave.domain.data.type.PlaylistType
 import com.maxrave.domain.utils.LocalResource
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
+import com.maxrave.simpmusic.getPlatform
 import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.extension.angledGradientBackground
 import com.maxrave.simpmusic.extension.isScrollingUp
@@ -85,13 +87,15 @@ import kotlin.math.roundToInt
  */
 internal object LibraryGridCells : GridCells {
     // The artwork plus the 10dp start + 10dp end padding every item in these grids carries.
-    private val TargetCellWidth = 150.dp + 20.dp
+    private val PhoneTargetCellWidth = 150.dp + 20.dp
+    private val DesktopTargetCellWidth = 132.dp + 20.dp
 
     override fun Density.calculateCrossAxisCellSizes(
         availableSize: Int,
         spacing: Int,
     ): List<Int> {
-        val target = TargetCellWidth.roundToPx() + spacing
+        val targetCellWidth = if (getPlatform() == Platform.Desktop) DesktopTargetCellWidth else PhoneTargetCellWidth
+        val target = targetCellWidth.roundToPx() + spacing
         val count = ((availableSize + spacing).toFloat() / target).roundToInt().coerceAtLeast(3)
         // The same split GridCells.Fixed makes: leftover pixels go one each to the first columns.
         val usable = availableSize - spacing * (count - 1)

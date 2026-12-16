@@ -1202,12 +1202,13 @@ fun QuickPicks(
                 )
             }
         }
+        val desktop = getPlatform() == Platform.Desktop
         LazyHorizontalGrid(
-            rows = GridCells.Fixed(4),
-            // Four 64dp rows; 56dp on Android, where Home packs tighter (QuickPicksItem pads to match).
+            rows = GridCells.Fixed(if (desktop) 5 else 4),
+            // Desktop uses one extra row so wide screens show more of the same phone-style feed.
             modifier =
                 Modifier
-                    .height(if (compact) 224.dp else 256.dp)
+                    .height(if (compact) 224.dp else if (desktop) 312.dp else 256.dp)
                     .mouseDragScroll(lazyListState, snapperFlingBehavior),
             state = lazyListState,
             flingBehavior = snapperFlingBehavior,
