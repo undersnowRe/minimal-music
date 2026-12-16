@@ -8,6 +8,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.net.URI
 import java.security.MessageDigest
 import java.util.Properties
+import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
 
 val isFullBuild: Boolean =
@@ -947,10 +948,65 @@ val sqliteIntelMacNative by tasks.registering {
     }
 }
 
+val windowsArm64Build = System.getProperty("os.name").startsWith("Windows") &&
+    System.getProperty("os.arch") in setOf("aarch64", "arm64")
+
+val sqliteWindowsArm64Native by tasks.registering {
+    val outputRoot = layout.buildDirectory.dir("generated/sqliteWindowsArm64")
+    inputs.property("sqliteVersion", libs.versions.sqlite.get())
+    outputs.dir(outputRoot)
+    onlyIf { windowsArm64Build }
+    doLast {
+        check(libs.versions.sqlite.get() == "2.7.1") { "Recheck the SQLite JNI API after updating sqlite-bundled." }
+        check(toolAvailable("clang") && toolAvailable("clang++") &&
+            runCapturing("clang", "-dumpmachine").matches(Regex("aarch64-.*-windows-gnu"))
+        ) { "Add the MSYS2 CLANGARM64 bin directory to PATH." }
+
+        val cache = layout.buildDirectory.dir("sqliteWindowsArm64Cache").get().asFile
+        val archive = cache.resolve("sqlite-3.50.1.zip")
+        val bindings = cache.resolve("sqlite_bindings.cpp")
+        val bindingsRevision = "58fa83534ba68a3d3f2abf50001bdd9a593ef865"
+        downloadIfMissing("https://www.sqlite.org/2025/sqlite-amalgamation-3500100.zip", archive, "sqlite-arm64")
+        downloadIfMissing(
+            "https://raw.githubusercontent.com/androidx/androidx/$bindingsRevision/sqlite/sqlite-bundled/src/jvmAndAndroidMain/jni/sqlite_bindings.cpp",
+            bindings,
+            "sqlite-arm64",
+        )
+        check(sha256(archive) == "41716b44ac8777188c4c3f1f370f01c9cb9e3b6428eb5c981d086c35de2d9d3f") { "SQLite source checksum mismatch." }
+        check(sha256(bindings) == "f9f4747111a6635dffd5991126247ca0f2f6c851de1eaf4add3866a0518ac2e0") { "SQLite JNI source checksum mismatch." }
+        ZipFile(archive).use { zip ->
+            for (name in listOf("sqlite3.c", "sqlite3.h")) {
+                val entry = checkNotNull(zip.getEntry("sqlite-amalgamation-3500100/$name"))
+                zip.getInputStream(entry).use { input -> cache.resolve(name).outputStream().use { input.copyTo(it) } }
+            }
+        }
+
+        // Match the compile options of AndroidX sqlite-bundled-jvm 2.7.1.
+        val flags = listOf(
+            "DEFAULT_AUTOVACUUM=1", "DEFAULT_MEMSTATUS=0", "DEFAULT_WAL_SYNCHRONOUS=1",
+            "ENABLE_COLUMN_METADATA", "ENABLE_FTS3", "ENABLE_FTS3_PARENTHESIS", "ENABLE_FTS4",
+            "ENABLE_FTS5", "ENABLE_JSON1", "ENABLE_MATH_FUNCTIONS", "ENABLE_NORMALIZE",
+            "ENABLE_RTREE", "ENABLE_STAT4", "HAVE_ISNAN", "OMIT_BUILTIN_TEST",
+            "OMIT_DEPRECATED", "OMIT_PROGRESS_CALLBACK", "OMIT_SHARED_CACHE", "SECURE_DELETE",
+            "TEMP_STORE=3", "THREADSAFE=2",
+        ).map { "-DSQLITE_$it" }
+        val obj = cache.resolve("sqlite3.o").absolutePath
+        val jni = File(System.getProperty("java.home"), "include")
+        val output = outputRoot.get().dir("natives/windows_arm64").asFile.apply { mkdirs() }
+        runChecked("clang", "-O2", *flags.toTypedArray(), "-c", cache.resolve("sqlite3.c").absolutePath, "-o", obj)
+        runChecked(
+            "clang++", "-O2", "-Wno-writable-strings", "-shared", "-static",
+            "-I${jni.absolutePath}", "-I${jni.resolve("win32").absolutePath}", "-I${cache.absolutePath}",
+            bindings.absolutePath, obj, "-o", output.resolve("sqliteJni.dll").absolutePath,
+        )
+    }
+}
+
 kotlin {
     sourceSets {
         jvmMain {
             resources.srcDir(sqliteIntelMacNative)
+            if (windowsArm64Build) resources.srcDir(sqliteWindowsArm64Native)
         }
     }
 }

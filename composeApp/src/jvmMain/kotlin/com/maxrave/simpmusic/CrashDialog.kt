@@ -26,6 +26,8 @@ object CrashDialog {
 
     fun install() {
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            System.err.println("Fatal SimpMusic error on thread ${thread.name}:")
+            throwable.printStackTrace(System.err)
             try {
                 // Report to Sentry if available
                 if (BuildKonfig.sentryDsn.isNotEmpty()) {

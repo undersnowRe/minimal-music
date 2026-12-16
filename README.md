@@ -1,6 +1,7 @@
 ## Windows 版（ytmusic-v18 ベース）
 
 Windows で JDK 21、Android SDK、7-Zip（7z.exe を PATH に追加）を用意し、リポジトリのルートで次を実行します。
+ARM64 でビルドする場合は、SQLite JNI のコンパイル用に MSYS2 CLANGARM64 の `mingw-w64-clang-aarch64-clang` を用意し、`clangarm64\bin` を PATH の先頭に追加します。
 
 ```powershell
 # Windows ARM64 の場合。x64 の場合は mpvSetupWindowsX64Ci に変更します。

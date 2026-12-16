@@ -110,6 +110,7 @@ private val DEEP_LINK_ARG = Regex("^[A-Za-z][A-Za-z0-9+.\\-]*://.+")
 fun runDesktopApp(args: Array<String> = emptyArray()) {
     // Install crash dialog handler first — catches all uncaught exceptions
     CrashDialog.install()
+    configureWindowsArm64SQLite()
 
     // Force AWT to probe the Desktop API now, BEFORE anything can load libmpv.
     //
