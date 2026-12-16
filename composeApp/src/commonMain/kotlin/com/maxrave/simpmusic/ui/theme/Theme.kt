@@ -149,6 +149,7 @@ fun AppTheme(
     themeMode: String = DataStoreManager.THEME_MODE_DARK,
     themeColorSource: String = DataStoreManager.THEME_COLOR_DEFAULT,
     customThemeColor: Color? = null,
+    desktopMode: Boolean = false,
     liquidGlassEnabled: Boolean = true,
     titleMarquee: Boolean = true,
     content:
@@ -165,12 +166,11 @@ fun AppTheme(
         } else {
             null
         }
-    val seedColor =
-        if (themeColorSource == DataStoreManager.THEME_COLOR_CUSTOM) {
-            customThemeColor ?: seed
-        } else {
-            seed
-        }
+    val seedColor = when {
+        themeColorSource == DataStoreManager.THEME_COLOR_CUSTOM -> customThemeColor ?: seed
+        desktopMode -> Color(0xFF1DB954)
+        else -> seed
+    }
     // Light pins the neutrals to a neutral-grey ramp (the seed otherwise tints them warm/cream);
     // dark keeps the generated neutrals as they are.
     val colorScheme =
