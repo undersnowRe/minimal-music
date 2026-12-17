@@ -2947,78 +2947,83 @@ fun SettingScreen(
                     SettingItem(
                         title = stringResource(Res.string.version),
                         subtitle = stringResource(Res.string.version_format, VersionManager.getVersionName()),
-                        onClick = {
-                            navController.navigate(CreditDestination)
-                        },
-                    )
-                    SettingItem(
-                        title = stringResource(Res.string.auto_check_for_update),
-                        subtitle = stringResource(Res.string.auto_check_for_update_description),
-                        switch = (autoCheckUpdate to { viewModel.setAutoCheckUpdate(it) }),
-                    )
-                    SettingItem(
-                        title = stringResource(Res.string.update_channel),
-                        subtitle =
-                            if (updateChannel == DataStoreManager.FDROID) {
-                                "F-Droid"
+                        onClick =
+                            if (getPlatform() == Platform.Android) {
+                                null
                             } else {
-                                "SimpMusic GitHub Release"
+                                { navController.navigate(CreditDestination) }
                             },
-                        onClick = {
-                            viewModel.setAlertData(
-                                SettingAlertState(
-                                    title = runBlocking { getString(Res.string.update_channel) },
-                                    selectOne =
-                                        SettingAlertState.SelectData(
-                                            listSelect =
-                                                listOf(
-                                                    (updateChannel == DataStoreManager.FDROID) to "F-Droid",
-                                                    (updateChannel == DataStoreManager.GITHUB) to "SimpMusic GitHub Release",
-                                                ),
-                                        ),
-                                    confirm =
-                                        runBlocking { getString(Res.string.change) } to { state ->
-                                            viewModel.setUpdateChannel(
-                                                when (state.selectOne?.getSelected()) {
-                                                    "F-Droid" -> DataStoreManager.FDROID
-                                                    "SimpMusic GitHub Release" -> DataStoreManager.GITHUB
-                                                    else -> DataStoreManager.GITHUB
-                                                },
-                                            )
-                                        },
-                                    dismiss = runBlocking { getString(Res.string.cancel) },
-                                ),
-                            )
-                        },
                     )
-                    SettingItem(
-                        title = stringResource(Res.string.check_for_update),
-                        subtitle = checkForUpdateSubtitle,
-                        onClick = {
-                            sharedViewModel.checkForUpdate()
-                        },
-                    )
-                    SettingItem(
-                        title = stringResource(Res.string.author),
-                        subtitle = stringResource(Res.string.maxrave_dev),
-                        onClick = {
-                            uriHandler.openUri("https://github.com/maxrave-dev")
-                        },
-                    )
-                    SettingItem(
-                        title = stringResource(Res.string.follow_me_on_x),
-                        subtitle = "@maxrave_dev",
-                        onClick = {
-                            uriHandler.openUri("https://x.com/maxrave_dev")
-                        },
-                    )
-                    SettingItem(
-                        title = stringResource(Res.string.buy_me_a_coffee),
-                        subtitle = stringResource(Res.string.donation),
-                        onClick = {
-                            uriHandler.openUri("https://github.com/sponsors/maxrave-dev")
-                        },
-                    )
+                    if (getPlatform() != Platform.Android) {
+                        SettingItem(
+                            title = stringResource(Res.string.auto_check_for_update),
+                            subtitle = stringResource(Res.string.auto_check_for_update_description),
+                            switch = (autoCheckUpdate to { viewModel.setAutoCheckUpdate(it) }),
+                        )
+                        SettingItem(
+                            title = stringResource(Res.string.update_channel),
+                            subtitle =
+                                if (updateChannel == DataStoreManager.FDROID) {
+                                    "F-Droid"
+                                } else {
+                                    "SimpMusic GitHub Release"
+                                },
+                            onClick = {
+                                viewModel.setAlertData(
+                                    SettingAlertState(
+                                        title = runBlocking { getString(Res.string.update_channel) },
+                                        selectOne =
+                                            SettingAlertState.SelectData(
+                                                listSelect =
+                                                    listOf(
+                                                        (updateChannel == DataStoreManager.FDROID) to "F-Droid",
+                                                        (updateChannel == DataStoreManager.GITHUB) to "SimpMusic GitHub Release",
+                                                    ),
+                                            ),
+                                        confirm =
+                                            runBlocking { getString(Res.string.change) } to { state ->
+                                                viewModel.setUpdateChannel(
+                                                    when (state.selectOne?.getSelected()) {
+                                                        "F-Droid" -> DataStoreManager.FDROID
+                                                        "SimpMusic GitHub Release" -> DataStoreManager.GITHUB
+                                                        else -> DataStoreManager.GITHUB
+                                                    },
+                                                )
+                                            },
+                                        dismiss = runBlocking { getString(Res.string.cancel) },
+                                    ),
+                                )
+                            },
+                        )
+                        SettingItem(
+                            title = stringResource(Res.string.check_for_update),
+                            subtitle = checkForUpdateSubtitle,
+                            onClick = {
+                                sharedViewModel.checkForUpdate()
+                            },
+                        )
+                        SettingItem(
+                            title = stringResource(Res.string.author),
+                            subtitle = stringResource(Res.string.maxrave_dev),
+                            onClick = {
+                                uriHandler.openUri("https://github.com/maxrave-dev")
+                            },
+                        )
+                        SettingItem(
+                            title = stringResource(Res.string.follow_me_on_x),
+                            subtitle = "@maxrave_dev",
+                            onClick = {
+                                uriHandler.openUri("https://x.com/maxrave_dev")
+                            },
+                        )
+                        SettingItem(
+                            title = stringResource(Res.string.buy_me_a_coffee),
+                            subtitle = stringResource(Res.string.donation),
+                            onClick = {
+                                uriHandler.openUri("https://github.com/sponsors/maxrave-dev")
+                            },
+                        )
+                    }
                     SettingItem(
                         title = stringResource(Res.string.third_party_libraries),
                         subtitle = stringResource(Res.string.description_and_licenses),
@@ -3040,7 +3045,7 @@ fun SettingScreen(
                 }
             }
             item(key = "end") {
-                EndOfPage()
+                EndOfPage(withoutCredit = getPlatform() == Platform.Android)
             }
         }
     }

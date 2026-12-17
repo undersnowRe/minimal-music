@@ -130,7 +130,7 @@ class MainActivity : AppCompatActivity() {
         // Recreate view model to fix the issue of view model not getting data from the service
         unloadKoinModules(viewModelModule)
         loadKoinModules(viewModelModule)
-        VersionManager.initialize()
+        VersionManager.initialize(BuildConfig.VERSION_NAME)
         if (viewModel.recreateActivity.value || viewModel.isServiceRunning) {
             viewModel.activityRecreateDone()
         } else {

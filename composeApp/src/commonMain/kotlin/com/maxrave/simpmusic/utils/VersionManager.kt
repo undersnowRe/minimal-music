@@ -5,10 +5,10 @@ import com.maxrave.simpmusic.BuildKonfig
 object VersionManager {
     private var versionName: String? = null
 
-    fun initialize() {
+    fun initialize(appVersion: String? = null) {
         if (versionName == null) {
             versionName =
-                try {
+                appVersion ?: try {
                     BuildKonfig.versionName
                 } catch (_: Exception) {
                     String()

@@ -29,9 +29,7 @@ android {
             libs.versions.version.code
                 .get()
                 .toInt()
-        versionName =
-            libs.versions.version.name
-                .get()
+        versionName = "1"
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled = true
 
@@ -104,8 +102,7 @@ android {
         }
         debug {
             isMinifyEnabled = false
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
+            applicationIdSuffix = ".ytmusic.dev"
         }
     }
     compileOptions {
