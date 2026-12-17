@@ -200,7 +200,7 @@ compose.desktop {
             }
             targetFormats(*listTarget.toTypedArray())
             modules("jdk.unsupported")
-            packageName = "SimpMusic"
+            packageName = if (org.gradle.internal.os.OperatingSystem.current().isWindows) "Minimal Music" else "SimpMusic"
             macOS {
                 val formatedDate =
                     Instant.now().let {
@@ -246,7 +246,7 @@ compose.desktop {
                     libs.versions.version.name
                         .get()
                         .removeSuffix("-hf")
-                iconFile.set(rootDir.resolve("composeApp/icon/circle_app_icon.ico"))
+                iconFile.set(rootDir.resolve("composeApp/icon/minimal_music.ico"))
             }
             linux {
                 includeAllModules = true
